@@ -614,6 +614,70 @@
             <div id="presetList" class="preset-list"></div>
           </div>
 
+          <!-- AI Photo Meal Scanner -->
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+              <div>
+                <div class="bold">📸 AI Photo Meal Scanner</div>
+                <div class="small muted">Snap or upload your plate · auto-estimates kcal &amp; macros</div>
+              </div>
+              <button id="toggleAiKeyBtn" type="button" class="btn btn-sm">🔑 API Key</button>
+            </div>
+
+            <!-- Collapsible Free Gemini API Key Drawer -->
+            <div id="aiKeyDrawer" style="display:none; padding:10px; margin-bottom:10px; border-radius:10px; background:var(--surface); border:1px solid var(--border);">
+              <div class="small muted" style="margin-bottom:6px;">
+                Uses your free <strong>Google Gemini API key</strong> (saved only on this device, never uploaded to GitHub).
+                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--primary); text-decoration:underline;">Get free key →</a>
+              </div>
+              <div class="inline-row">
+                <input id="aiKeyInput" type="password" placeholder="Paste Gemini API key (AIza...)" style="font-size:12px;" />
+                <button id="saveAiKeyBtn" type="button" class="btn btn-primary btn-sm" style="flex-shrink:0;">Save</button>
+              </div>
+            </div>
+
+            <div class="stack" style="gap:8px;">
+              <div class="inline-row">
+                <label class="btn" style="flex:1; cursor:pointer; justify-content:center;">
+                  📷 Choose / Take Meal Photo
+                  <input id="aiPhotoInput" type="file" accept="image/*" style="display:none;" />
+                </label>
+                <select id="aiSlot" style="width:auto; font-size:12px; padding:7px 8px;">
+                  <option value="Breakfast">Breakfast</option>
+                  <option value="Lunch">Lunch</option>
+                  <option value="Snack">Snack</option>
+                  <option value="Dinner">Dinner</option>
+                </select>
+              </div>
+
+              <div id="aiPreviewWrap" style="display:none; position:relative; border-radius:10px; overflow:hidden; border:1px solid var(--border); background:var(--bg);">
+                <img id="aiPreviewImg" alt="Meal preview" style="width:100%; max-height:190px; object-fit:cover; display:block;" />
+                <button id="aiClearImgBtn" type="button" title="Remove photo"
+                  style="position:absolute; top:6px; right:6px; background:rgba(0,0,0,0.65); color:#fff; border:none; border-radius:999px; width:26px; height:26px; cursor:pointer;">✕</button>
+              </div>
+
+              <input id="aiHintInput" type="text" placeholder="Optional hint (e.g. 200g rice, 3 whole eggs, home curry)" style="font-size:12px;" />
+
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <span id="aiStatusText" class="small muted"></span>
+                <button id="aiAnalyzeBtn" type="button" class="btn btn-primary" style="flex-shrink:0;">✨ Analyze Meal</button>
+              </div>
+
+              <!-- AI Result Card -->
+              <div id="aiResultBox" style="display:none; padding:10px 12px; border-radius:10px; background:var(--bg); border:1px solid var(--primary);">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                  <div>
+                    <div id="aiResName" class="bold" style="font-size:13px;"></div>
+                    <div id="aiResMacros" class="small tabular" style="color:var(--primary); margin-top:2px;"></div>
+                  </div>
+                  <button id="aiQuickLogBtn" type="button" class="btn btn-primary btn-sm" style="flex-shrink:0;">✓ Add to Log</button>
+                </div>
+                <ul id="aiResItems" class="small muted" style="margin:8px 0 0; padding-left:16px;"></ul>
+                <div class="small muted" style="margin-top:6px;">Also pre-filled below if you want to adjust numbers first.</div>
+              </div>
+            </div>
+          </div>
+
           <!-- Custom Food Form -->
           <div class="card">
             <div class="bold" style="margin-bottom:10px;">Add Custom Meal / Food</div>
@@ -2005,6 +2069,222 @@
         };
         reader.readAsText(file);
         e.target.value = '';
+      });
+
+      // ============================
+      // AI PHOTO MEAL SCANNER (Gemini Free Tier)
+      // ============================
+      const GEMINI_KEY_STORAGE = 'calorie_log_gemini_key_v1';
+      let aiImageBase64 = '';
+      let aiLastResult = null;
+
+      function getDefaultSlotByHour() {
+        const h = new Date().getHours();
+        if (h < 11) return 'Breakfast';
+        if (h < 16) return 'Lunch';
+        if (h < 19) return 'Snack';
+        return 'Dinner';
+      }
+      document.getElementById('aiSlot').value = getDefaultSlotByHour();
+
+      function updateAiKeyUI() {
+        const hasKey = Boolean((localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim());
+        const btn = document.getElementById('toggleAiKeyBtn');
+        btn.textContent = hasKey ? '🔑 AI Ready' : '🔑 Set Free Key';
+        btn.style.borderColor = hasKey ? 'var(--success)' : 'var(--warning)';
+        btn.style.color = hasKey ? 'var(--success)' : 'var(--warning)';
+      }
+      updateAiKeyUI();
+
+      document.getElementById('toggleAiKeyBtn').addEventListener('click', () => {
+        const drawer = document.getElementById('aiKeyDrawer');
+        const open = drawer.style.display === 'none';
+        drawer.style.display = open ? 'block' : 'none';
+        if (open) {
+          document.getElementById('aiKeyInput').value = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+        }
+      });
+
+      document.getElementById('saveAiKeyBtn').addEventListener('click', () => {
+        const val = document.getElementById('aiKeyInput').value.trim();
+        if (val) localStorage.setItem(GEMINI_KEY_STORAGE, val);
+        else localStorage.removeItem(GEMINI_KEY_STORAGE);
+        document.getElementById('aiKeyDrawer').style.display = 'none';
+        updateAiKeyUI();
+        document.getElementById('aiStatusText').textContent = val ? 'API key saved on this device.' : 'API key cleared.';
+      });
+
+      function resizeImageToBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const maxDim = 1024;
+              let w = img.width, h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                else { w = Math.round(w * maxDim / h); h = maxDim; }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+              resolve({ dataUrl, base64: dataUrl.split(',')[1] });
+            };
+            img.onerror = reject;
+            img.src = reader.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      document.getElementById('aiPhotoInput').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        try {
+          const { dataUrl, base64 } = await resizeImageToBase64(file);
+          aiImageBase64 = base64;
+          document.getElementById('aiPreviewImg').src = dataUrl;
+          document.getElementById('aiPreviewWrap').style.display = 'block';
+          document.getElementById('aiResultBox').style.display = 'none';
+          document.getElementById('aiStatusText').textContent = 'Photo ready — click Analyze Meal.';
+        } catch (err) {
+          document.getElementById('aiStatusText').textContent = 'Could not read image.';
+        }
+      });
+
+      document.getElementById('aiClearImgBtn').addEventListener('click', () => {
+        aiImageBase64 = '';
+        aiLastResult = null;
+        document.getElementById('aiPhotoInput').value = '';
+        document.getElementById('aiPreviewWrap').style.display = 'none';
+        document.getElementById('aiResultBox').style.display = 'none';
+        document.getElementById('aiStatusText').textContent = '';
+      });
+
+      async function callGeminiVision(apiKey, base64Img, hint) {
+        const prompt = `You are a nutritionist estimating calories and macros from a meal photo (often Indian home-cooked or gym meal prep).
+${hint ? 'User portion note: ' + hint : ''}
+Return ONLY a JSON object with these exact keys:
+- "name": concise meal title (max 55 chars)
+- "cal": total estimated calories (integer)
+- "p": total protein in grams (integer)
+- "c": total carbs in grams (integer)
+- "f": total fat in grams (integer)
+- "items": array of 2 to 5 short strings breaking down each visible item and its approx calories.`;
+
+        const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+        let lastErr = 'AI request failed';
+        for (const model of models) {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [
+                    { text: prompt },
+                    { inline_data: { mime_type: 'image/jpeg', data: base64Img } }
+                  ]
+                }],
+                generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+              })
+            }
+          );
+          const json = await res.json().catch(() => ({}));
+          if (res.ok && json.candidates && json.candidates[0]) {
+            const rawText = json.candidates[0].content.parts.map(p => p.text || '').join('').trim();
+            const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/, '').trim();
+            return JSON.parse(cleaned);
+          }
+          lastErr = (json.error && json.error.message) ? json.error.message : `HTTP ${res.status}`;
+          if (res.status !== 404) break;
+        }
+        throw new Error(lastErr);
+      }
+
+      document.getElementById('aiAnalyzeBtn').addEventListener('click', async () => {
+        const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+        const statusEl = document.getElementById('aiStatusText');
+        if (!apiKey) {
+          document.getElementById('aiKeyDrawer').style.display = 'block';
+          statusEl.textContent = 'Paste your free Gemini API key above first.';
+          return;
+        }
+        if (!aiImageBase64) {
+          statusEl.textContent = 'Please choose or take a meal photo first.';
+          return;
+        }
+        const btn = document.getElementById('aiAnalyzeBtn');
+        btn.disabled = true;
+        btn.textContent = 'Analyzing…';
+        statusEl.textContent = 'Estimating calories & macros…';
+
+        try {
+          const hint = document.getElementById('aiHintInput').value.trim();
+          const data = await callGeminiVision(apiKey, aiImageBase64, hint);
+          const slot = document.getElementById('aiSlot').value;
+          aiLastResult = {
+            name: String(data.name || 'Scanned Meal').slice(0, 65),
+            slot,
+            cal: Math.max(0, Math.round(Number(data.cal) || 0)),
+            p: Math.max(0, Math.round(Number(data.p) || 0)),
+            c: Math.max(0, Math.round(Number(data.c) || 0)),
+            f: Math.max(0, Math.round(Number(data.f) || 0)),
+            items: Array.isArray(data.items) ? data.items : []
+          };
+
+          // Auto-fill Custom Meal form
+          document.getElementById('foodName').value = aiLastResult.name;
+          document.getElementById('foodSlot').value = aiLastResult.slot;
+          document.getElementById('foodCal').value = aiLastResult.cal;
+          document.getElementById('foodP').value = aiLastResult.p;
+          document.getElementById('foodC').value = aiLastResult.c;
+          document.getElementById('foodF').value = aiLastResult.f;
+
+          // Show Result Card
+          document.getElementById('aiResName').textContent = aiLastResult.name;
+          document.getElementById('aiResMacros').textContent =
+            `${aiLastResult.cal} kcal · P ${aiLastResult.p}g · C ${aiLastResult.c}g · F ${aiLastResult.f}g`;
+          const ul = document.getElementById('aiResItems');
+          ul.innerHTML = '';
+          aiLastResult.items.forEach(line => {
+            const li = document.createElement('li');
+            li.textContent = String(line);
+            ul.appendChild(li);
+          });
+          document.getElementById('aiResultBox').style.display = 'block';
+          statusEl.textContent = 'Done! Review or tap Add to Log.';
+        } catch (err) {
+          statusEl.textContent = 'Error: ' + err.message;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '✨ Analyze Meal';
+        }
+      });
+
+      document.getElementById('aiQuickLogBtn').addEventListener('click', () => {
+        if (!aiLastResult) return;
+        const slot = document.getElementById('aiSlot').value;
+        const day = ensureDay(activeDate);
+        delete day.skipped[slot];
+        day.meals.push({
+          id: 'm_' + Date.now(),
+          name: aiLastResult.name,
+          slot,
+          cal: aiLastResult.cal,
+          p: aiLastResult.p,
+          c: aiLastResult.c,
+          f: aiLastResult.f
+        });
+        saveState();
+        renderAll();
+        document.getElementById('aiStatusText').textContent = `Logged "${aiLastResult.name}" to ${slot}!`;
+        document.getElementById('aiResultBox').style.display = 'none';
       });
 
       renderAll();
