@@ -2165,6 +2165,26 @@
         document.getElementById('aiStatusText').textContent = '';
       });
 
+      let cachedGeminiModel = '';
+
+      async function discoverGeminiModels(apiKey) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok || !Array.isArray(json.models)) return [];
+          return json.models
+            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+            .map(m => (m.name || '').replace(/^models\//, ''))
+            .filter(name => /gemini/i.test(name) && !/embedding|imagen|veo|tts|audio|robotics/i.test(name))
+            .sort((a, b) => {
+              const score = n => (/flash/i.test(n) ? 10 : 0) + (/latest/i.test(n) ? 5 : 0) + (parseFloat((n.match(/(\d+\.\d+)/) || [0, 0])[1]) || 0);
+              return score(b) - score(a);
+            });
+        } catch (e) {
+          return [];
+        }
+      }
+
       async function callGeminiVision(apiKey, base64Img, hint) {
         const prompt = `You are a nutritionist estimating calories and macros from a meal photo (often Indian home-cooked or gym meal prep).
 ${hint ? 'User portion note: ' + hint : ''}
@@ -2176,11 +2196,12 @@ Return ONLY a JSON object with these exact keys:
 - "f": total fat in grams (integer)
 - "items": array of 2 to 5 short strings breaking down each visible item and its approx calories.`;
 
-        const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
-        let lastErr = 'AI request failed';
-        for (const model of models) {
+        const tried = new Set();
+        const tryModel = async (model) => {
+          if (!model || tried.has(model)) return null;
+          tried.add(model);
           const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
             {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -2197,12 +2218,34 @@ Return ONLY a JSON object with these exact keys:
           );
           const json = await res.json().catch(() => ({}));
           if (res.ok && json.candidates && json.candidates[0]) {
+            cachedGeminiModel = model;
             const rawText = json.candidates[0].content.parts.map(p => p.text || '').join('').trim();
             const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/, '').trim();
-            return JSON.parse(cleaned);
+            return { ok: true, data: JSON.parse(cleaned) };
           }
-          lastErr = (json.error && json.error.message) ? json.error.message : `HTTP ${res.status}`;
-          if (res.status !== 404) break;
+          const msg = (json.error && json.error.message) ? json.error.message : `HTTP ${res.status}`;
+          const retriable = res.status === 404 || /no longer available|not found|not supported|deprecated/i.test(msg);
+          return { ok: false, retriable, msg };
+        };
+
+        const initialCandidates = [cachedGeminiModel, 'gemini-flash-latest', 'gemini-3.0-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'].filter(Boolean);
+        let lastErr = 'AI request failed';
+        for (const m of initialCandidates) {
+          const out = await tryModel(m);
+          if (!out) continue;
+          if (out.ok) return out.data;
+          lastErr = out.msg;
+          if (!out.retriable) throw new Error(lastErr);
+        }
+
+        // Auto-discover active models from the user's API key
+        const discovered = await discoverGeminiModels(apiKey);
+        for (const m of discovered.slice(0, 5)) {
+          const out = await tryModel(m);
+          if (!out) continue;
+          if (out.ok) return out.data;
+          lastErr = out.msg;
+          if (!out.retriable) throw new Error(lastErr);
         }
         throw new Error(lastErr);
       }
