@@ -758,7 +758,8 @@
       <button data-tab="today" class="tab-btn active">🍽 Today</button>
       <button data-tab="gym" class="tab-btn">🏋️ Gym</button>
       <button data-tab="trends" class="tab-btn">📈 Pro Analytics</button>
-      <button data-tab="budget" class="tab-btn">🛒 Budget &amp; Bills</button>
+      <button data-tab="money" class="tab-btn">💳 Money</button>
+      <button data-tab="budget" class="tab-btn">🛒 Food Budget</button>
       <button data-tab="prep" class="tab-btn">✅ Prep &amp; Backup</button>
     </nav>
 
@@ -1349,6 +1350,187 @@
       </div>
     </section>
 
+    <!-- TAB 6: MONEY & PAYMENTS DASHBOARD -->
+    <section id="panel-money" class="panel">
+      <!-- Date Range Switcher -->
+      <div class="card" style="padding:12px 14px; margin-bottom:14px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <div class="bold" style="font-size:15px;">💳 Personal Finance &amp; Payments Dashboard</div>
+            <div id="moneyRangeSub" class="small muted">Track all income (salary &amp; other), online/UPI &amp; cash spend, with Food separated</div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" data-mrange="thisMonth" class="btn btn-sm btn-primary mrange-btn">This Month</button>
+            <button type="button" data-mrange="lastMonth" class="btn btn-sm mrange-btn">Last Month</button>
+            <button type="button" data-mrange="all" class="btn btn-sm mrange-btn">All Time</button>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+          <span class="small muted">Custom Range:</span>
+          <input id="moneyFromDate" type="date" style="width:auto; font-size:12px; padding:5px 8px;" />
+          <span class="small muted">to</span>
+          <input id="moneyToDate" type="date" style="width:auto; font-size:12px; padding:5px 8px;" />
+          <button id="moneyApplyRangeBtn" type="button" class="btn btn-sm btn-primary">Apply</button>
+        </div>
+      </div>
+
+      <!-- 4 Pro Finance KPIs -->
+      <div class="kpi-grid" style="margin-bottom:16px;">
+        <div class="card">
+          <div class="kpi-label">Total Received (Income)</div>
+          <div id="mKpiIncome" class="big-num tabular" style="color:var(--success);">₹0</div>
+          <div id="mKpiIncomeSub" class="small muted tabular" style="margin-top:4px;">Salary: ₹0 · Other: ₹0</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Total Spent (All)</div>
+          <div id="mKpiSpent" class="big-num tabular" style="color:var(--danger);">₹0</div>
+          <div id="mKpiModeSub" class="small muted tabular" style="margin-top:4px;">Online: ₹0 · Cash: ₹0</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Net Savings</div>
+          <div id="mKpiNet" class="big-num tabular">₹0</div>
+          <div id="mKpiSaveRate" class="small muted tabular" style="margin-top:4px;">Savings rate: 0%</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Food vs. Other Spend</div>
+          <div id="mKpiFood" class="big-num tabular" style="color:var(--primary);">₹0</div>
+          <div id="mKpiOtherSub" class="small muted tabular" style="margin-top:4px;">Food 0% · Other ₹0 (0%)</div>
+        </div>
+      </div>
+
+      <!-- AI Multi-Transaction Screenshot Scanner (Paytm / PhonePe / GPay / Bank) -->
+      <div class="card" style="margin-bottom:16px; border-color:var(--primary);">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+          <div>
+            <div class="bold">📸 Scan Paytm / GPay / PhonePe / Bank Screenshot (Multi-Payment AI)</div>
+            <div class="small muted">Upload a screenshot with multiple payments — Gemini splits every payment so you can add purpose, category &amp; edit before saving</div>
+          </div>
+          <div class="inline-row">
+            <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+              🖼 Upload Payment SS
+              <input id="paySsInput" type="file" accept="image/*" style="display:none;" />
+            </label>
+            <label class="btn btn-sm" style="cursor:pointer;">
+              📸 Camera
+              <input id="paySsCamInput" type="file" accept="image/*" capture="environment" style="display:none;" />
+            </label>
+          </div>
+        </div>
+        <div id="paySsStatus" class="small muted">Uses your saved free Gemini key. Extracts all Paid &amp; Received rows from one screenshot.</div>
+
+        <!-- Editable Multi-Transaction Review Area -->
+        <div id="paySsReviewWrap" style="display:none; margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+            <div class="bold small" id="paySsCountLabel">Extracted Transactions — add purpose &amp; adjust anything below:</div>
+            <div class="inline-row">
+              <button id="paySsCancelBtn" type="button" class="btn btn-sm">Cancel</button>
+              <button id="paySsSaveAllBtn" type="button" class="btn btn-primary btn-sm">✓ Save Selected Payments</button>
+            </div>
+          </div>
+          <div id="paySsRows" class="stack" style="gap:8px;"></div>
+        </div>
+      </div>
+
+      <!-- Manual Entry Form (Income / Expense · Online / Cash) -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="bold" style="margin-bottom:10px;">➕ Add Payment / Income Manually</div>
+        <form id="moneyAddForm" style="display:flex; flex-wrap:wrap; gap:8px;">
+          <input id="mDate" type="date" style="flex:0 1 135px;" />
+          <select id="mType" style="flex:0 1 115px;">
+            <option value="Expense">Expense (-)</option>
+            <option value="Income">Income (+)</option>
+          </select>
+          <select id="mMode" style="flex:0 1 120px;">
+            <option value="Online">Online / UPI</option>
+            <option value="Cash">Cash</option>
+          </select>
+          <select id="mCategory" style="flex:1 1 140px;">
+            <option value="Food">🍽 Food / Dining</option>
+            <option value="Groceries">🛒 Groceries (Food)</option>
+            <option value="Gym & Fitness">🏋️ Gym &amp; Fitness</option>
+            <option value="Travel & Fuel">🚕 Travel &amp; Fuel</option>
+            <option value="Bills & Rent">🏠 Bills &amp; Rent</option>
+            <option value="Shopping">🛍 Shopping</option>
+            <option value="Entertainment">🎬 Entertainment</option>
+            <option value="Health">💊 Health</option>
+            <option value="Family / Friends">🤝 Family / Friends</option>
+            <option value="Salary">💼 Salary (Income)</option>
+            <option value="Side Income">💰 Freelance / Bonus</option>
+            <option value="Refund">↩ Refund / Cashback</option>
+            <option value="Other Income">✨ Other Income</option>
+            <option value="Other">📦 Other</option>
+          </select>
+          <input id="mAmount" type="number" required min="1" placeholder="₹ Amount" class="tabular" style="flex:0 1 110px;" />
+          <input id="mNote" type="text" required placeholder="Purpose / Payee (e.g. Monthly Salary, Cab to office, Dinner)" style="flex:2 1 200px;" />
+          <button type="submit" class="btn btn-primary" style="flex:0 0 auto;">+ Add</button>
+        </form>
+      </div>
+
+      <!-- Advanced Finance Visuals -->
+      <div class="two-col-even" style="margin-bottom:16px;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div>
+              <div class="bold">Spending by Category (Food Separated)</div>
+              <div class="small muted">Where every rupee is going in this period</div>
+            </div>
+            <span id="mCatCountPill" class="pill tabular"></span>
+          </div>
+          <div id="mCategoryBars" class="stack" style="gap:8px;"></div>
+        </div>
+
+        <div class="card stack" style="gap:14px;">
+          <div>
+            <div class="bold" style="margin-bottom:4px;">Online / UPI vs. Cash Split</div>
+            <div class="small muted" style="margin-bottom:8px;">Payment mode distribution across expenses</div>
+            <div class="bar-track" style="height:12px; display:flex; margin-bottom:6px;">
+              <div id="mOnlineBar" style="height:100%; background:var(--primary); width:0%; transition:width 0.3s;"></div>
+              <div id="mCashBar" style="height:100%; background:var(--warning); width:0%; transition:width 0.3s;"></div>
+            </div>
+            <div class="inline-row small tabular" style="justify-content:space-between;">
+              <span><strong style="color:var(--primary);">● Online / UPI:</strong> <span id="mOnlinePct">0%</span></span>
+              <span><strong style="color:var(--warning);">● Cash:</strong> <span id="mCashPct">0%</span></span>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:12px;">
+            <div class="bold" style="margin-bottom:4px;">Daily Expense Trend (₹)</div>
+            <div class="small muted" style="margin-bottom:8px;">Recent daily spending pattern (Blue = Food · Purple = Other)</div>
+            <div id="mDailyChartWrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Filterable Transaction Ledger -->
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+          <div>
+            <div class="bold">All Transactions Ledger</div>
+            <div class="small muted">Filter by Food vs Non-Food, Online vs Cash, or search by payee/purpose</div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <input id="mSearch" type="text" placeholder="Search payee / purpose…" style="width:155px; font-size:12px; padding:5px 8px;" />
+            <select id="mFilterType" style="width:auto; font-size:12px; padding:5px 8px;">
+              <option value="all">All Types</option>
+              <option value="Expense">Expenses</option>
+              <option value="Income">Income</option>
+            </select>
+            <select id="mFilterScope" style="width:auto; font-size:12px; padding:5px 8px;">
+              <option value="all">Food + Other</option>
+              <option value="food">🍽 Food Only</option>
+              <option value="nonfood">📦 Non-Food Only</option>
+            </select>
+            <select id="mFilterMode" style="width:auto; font-size:12px; padding:5px 8px;">
+              <option value="all">Online + Cash</option>
+              <option value="Online">Online / UPI</option>
+              <option value="Cash">Cash</option>
+            </select>
+          </div>
+        </div>
+        <div id="mLedgerList" class="stack" style="gap:6px;"></div>
+      </div>
+    </section>
+
     <!-- TAB 5: GYM TRACKER -->
     <section id="panel-gym" class="panel">
       <div class="kpi-grid" style="margin-bottom:16px;">
@@ -1641,7 +1823,8 @@
           presets: DEFAULT_PRESETS.slice(),
           prep: DEFAULT_PREP.slice(),
           groceries: DEFAULT_GROCERIES.map(x => Object.assign({}, x)),
-          expenses: []
+          expenses: [],
+          transactions: []
         };
       }
 
@@ -1656,6 +1839,9 @@
           }
           if (!Array.isArray(merged.expenses)) {
             merged.expenses = [];
+          }
+          if (!Array.isArray(merged.transactions)) {
+            merged.transactions = [];
           }
           return merged;
         } catch (e) {
@@ -2005,6 +2191,7 @@
         renderPrep();
         renderBudget();
         renderGym();
+        renderMoney();
       }
 
       function renderPresets() {
@@ -3633,6 +3820,460 @@ Return ONLY JSON with these exact keys:
             prWrap.appendChild(row);
           });
         }
+      }
+
+      // ============================
+      // MONEY & PAYMENTS DASHBOARD + MULTI-TXN AI SCREENSHOT SCANNER
+      // ============================
+      const MONEY_CATEGORIES = [
+        'Food', 'Groceries', 'Gym & Fitness', 'Travel & Fuel', 'Bills & Rent',
+        'Shopping', 'Entertainment', 'Health', 'Family / Friends',
+        'Salary', 'Side Income', 'Refund', 'Other Income', 'Other'
+      ];
+      const FOOD_CATS = new Set(['Food', 'Groceries']);
+      let moneyRangeMode = 'thisMonth';
+      let moneyCustomFrom = '';
+      let moneyCustomTo = '';
+      let pendingPayRows = [];
+
+      function getAllUnifiedTransactions() {
+        // Combine dedicated state.transactions + any food budget state.expenses (avoiding duplicates by linkedId)
+        const txns = (state.transactions || []).slice();
+        const linkedIds = new Set(txns.map(t => t.linkedExpenseId).filter(Boolean));
+        (state.expenses || []).forEach(exp => {
+          if (!linkedIds.has(exp.id)) {
+            txns.push({
+              id: 'exp_' + exp.id,
+              linkedExpenseId: exp.id,
+              fromFoodTab: true,
+              date: exp.date || getTodayStr(),
+              type: 'Expense',
+              mode: 'Online',
+              category: exp.source === 'Eating Out' ? 'Food' : 'Groceries',
+              amount: Number(exp.amount) || 0,
+              note: `${exp.note} (${exp.source || 'Food'})`
+            });
+          }
+        });
+        return txns;
+      }
+
+      function getMoneyDateBounds() {
+        if (moneyRangeMode === 'all') return { startStr: '2000-01-01', endStr: '2099-12-31', label: 'All Time' };
+        if (moneyRangeMode === 'thisMonth') {
+          const s = activeDate.slice(0, 7) + '-01';
+          return { startStr: s, endStr: activeDate, label: `${formatShortDate(s)} – ${formatShortDate(activeDate)}` };
+        }
+        if (moneyRangeMode === 'lastMonth') {
+          const d = new Date(activeDate + 'T12:00:00');
+          const fmt = dt => new Date(dt - dt.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+          const s = fmt(new Date(d.getFullYear(), d.getMonth() - 1, 1));
+          const e = fmt(new Date(d.getFullYear(), d.getMonth(), 0));
+          return { startStr: s, endStr: e, label: `${formatShortDate(s)} – ${formatShortDate(e)}` };
+        }
+        if (moneyRangeMode === 'custom' && moneyCustomFrom && moneyCustomTo) {
+          const s = moneyCustomFrom <= moneyCustomTo ? moneyCustomFrom : moneyCustomTo;
+          const e = moneyCustomFrom <= moneyCustomTo ? moneyCustomTo : moneyCustomFrom;
+          return { startStr: s, endStr: e, label: `${formatShortDate(s)} – ${formatShortDate(e)}` };
+        }
+        return { startStr: activeDate.slice(0, 7) + '-01', endStr: activeDate, label: 'This Month' };
+      }
+
+      document.querySelectorAll('.mrange-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          moneyRangeMode = btn.dataset.mrange || 'thisMonth';
+          document.querySelectorAll('.mrange-btn').forEach(b => b.classList.toggle('btn-primary', b === btn));
+          renderMoney();
+        });
+      });
+
+      document.getElementById('moneyApplyRangeBtn').addEventListener('click', () => {
+        const f = document.getElementById('moneyFromDate').value;
+        const t = document.getElementById('moneyToDate').value;
+        if (!f || !t) return;
+        moneyRangeMode = 'custom';
+        moneyCustomFrom = f;
+        moneyCustomTo = t;
+        document.querySelectorAll('.mrange-btn').forEach(b => b.classList.remove('btn-primary'));
+        renderMoney();
+      });
+
+      // Auto-switch default category when user switches Expense vs Income
+      document.getElementById('mType').addEventListener('change', (e) => {
+        const cat = document.getElementById('mCategory');
+        if (e.target.value === 'Income') cat.value = 'Salary';
+        else cat.value = 'Food';
+      });
+
+      document.getElementById('moneyAddForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const date = document.getElementById('mDate').value || activeDate;
+        const type = document.getElementById('mType').value;
+        const mode = document.getElementById('mMode').value;
+        const category = document.getElementById('mCategory').value;
+        const amount = parseInt(document.getElementById('mAmount').value, 10) || 0;
+        const note = document.getElementById('mNote').value.trim();
+        if (!note || amount <= 0) return;
+        state.transactions = state.transactions || [];
+        state.transactions.unshift({ id: 'tx_' + Date.now(), date, type, mode, category, amount, note });
+        document.getElementById('mAmount').value = '';
+        document.getElementById('mNote').value = '';
+        saveState();
+        renderAll();
+      });
+
+      ['mSearch', 'mFilterType', 'mFilterScope', 'mFilterMode'].forEach(id => {
+        document.getElementById(id).addEventListener(id === 'mSearch' ? 'input' : 'change', renderMoney);
+      });
+
+      // Multi-Transaction Paytm/GPay/PhonePe/Bank Screenshot Scanner
+      async function callGeminiMultiPayScanner(apiKey, base64Img) {
+        const prompt = `Extract EVERY payment or credit transaction visible in this Paytm, PhonePe, Google Pay, UPI, or bank statement screenshot.
+There may be multiple transactions listed vertically — extract ALL of them accurately.
+Return ONLY a JSON object with a single key "transactions" containing an array of objects, each with:
+- "date": "YYYY-MM-DD" if visible (infer year ${new Date().getFullYear()} if only day/month shown), else "${activeDate}"
+- "type": "Income" if received/credited/+ green, else "Expense"
+- "merchant": payee or sender name as shown (max 40 chars)
+- "amount": amount in INR as an integer (no currency symbols)
+- "mode": "Cash" if cash, else "Online"
+- "category": best guess from ["Food","Groceries","Gym & Fitness","Travel & Fuel","Bills & Rent","Shopping","Entertainment","Health","Family / Friends","Salary","Side Income","Refund","Other Income","Other"]`;
+
+        const models = [cachedGeminiModel, 'gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-flash-latest'].filter(Boolean);
+        let lastErr = 'Screenshot scan failed';
+        const tried = new Set();
+        for (const model of models) {
+          if (tried.has(model)) continue;
+          tried.add(model);
+          const genCfg = { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: 1200 };
+          if (/2\.5-flash/.test(model) && !/lite/.test(model)) genCfg.thinkingConfig = { thinkingBudget: 0 };
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: base64Img } }] }],
+                generationConfig: genCfg
+              })
+            }
+          );
+          const json = await res.json().catch(() => ({}));
+          if (res.ok && json.candidates && json.candidates[0]) {
+            cachedGeminiModel = model;
+            const rawText = json.candidates[0].content.parts.map(p => p.text || '').join('').trim();
+            const parsed = JSON.parse(rawText.replace(/^```json\s*/i, '').replace(/```$/, '').trim());
+            return Array.isArray(parsed) ? parsed : (Array.isArray(parsed.transactions) ? parsed.transactions : []);
+          }
+          lastErr = (json.error && json.error.message) ? json.error.message : `HTTP ${res.status}`;
+        }
+        throw new Error(lastErr);
+      }
+
+      function renderPaySsReview() {
+        const wrap = document.getElementById('paySsReviewWrap');
+        const rowsEl = document.getElementById('paySsRows');
+        if (!pendingPayRows.length) {
+          wrap.style.display = 'none';
+          return;
+        }
+        wrap.style.display = 'block';
+        document.getElementById('paySsCountLabel').textContent = `Found ${pendingPayRows.length} payments — add purpose / adjust category & save:`;
+        rowsEl.innerHTML = '';
+
+        pendingPayRows.forEach((row, idx) => {
+          const card = document.createElement('div');
+          card.style.cssText = 'padding:10px; border-radius:10px; background:var(--bg); border:1px solid var(--border); display:flex; flex-direction:column; gap:8px;';
+          const catOpts = MONEY_CATEGORIES.map(c => `<option value="${c}" ${row.category === c ? 'selected' : ''}>${c}</option>`).join('');
+          card.innerHTML = `
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <input type="checkbox" data-k="keep" ${row.keep ? 'checked' : ''} style="width:auto; accent-color:var(--primary);" />
+              <input type="date" data-k="date" value="${escapeHtml(row.date)}" style="width:auto; font-size:12px; padding:4px 7px;" />
+              <select data-k="type" style="width:auto; font-size:12px; padding:4px 7px;">
+                <option value="Expense" ${row.type === 'Expense' ? 'selected' : ''}>Expense (-)</option>
+                <option value="Income" ${row.type === 'Income' ? 'selected' : ''}>Income (+)</option>
+              </select>
+              <select data-k="mode" style="width:auto; font-size:12px; padding:4px 7px;">
+                <option value="Online" ${row.mode === 'Online' ? 'selected' : ''}>Online / UPI</option>
+                <option value="Cash" ${row.mode === 'Cash' ? 'selected' : ''}>Cash</option>
+              </select>
+              <select data-k="category" style="flex:1 1 120px; font-size:12px; padding:4px 7px;">${catOpts}</select>
+              <input type="number" data-k="amount" value="${Number(row.amount) || 0}" min="0" class="tabular" style="width:92px; font-size:12px; padding:4px 7px; font-weight:600;" />
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <span class="small muted" style="flex-shrink:0;">Payee: <strong style="color:var(--text);">${escapeHtml(row.merchant)}</strong></span>
+              <input type="text" data-k="purpose" value="${escapeHtml(row.purpose)}" placeholder="Add purpose (e.g. Dinner with friends, Auto fare, Milk & eggs)…" style="flex:1 1 200px; font-size:12px; padding:5px 8px;" />
+            </div>
+          `;
+          card.querySelectorAll('[data-k]').forEach(inp => {
+            inp.addEventListener(inp.type === 'checkbox' ? 'change' : 'input', () => {
+              const k = inp.dataset.k;
+              pendingPayRows[idx][k] = inp.type === 'checkbox' ? inp.checked : (k === 'amount' ? (parseInt(inp.value, 10) || 0) : inp.value);
+            });
+          });
+          rowsEl.appendChild(card);
+        });
+      }
+
+      async function handlePayScreenshot(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        e.target.value = '';
+        const statusEl = document.getElementById('paySsStatus');
+        const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+        if (!apiKey) {
+          statusEl.textContent = 'Set your free Gemini API key in the Today tab first.';
+          return;
+        }
+        statusEl.textContent = 'Reading all payments from screenshot with Gemini AI…';
+        try {
+          // Use slightly higher resolution (1024px) for multi-line Paytm/bank screenshots so small text is crisp
+          const base64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const img = new Image();
+              img.onload = () => {
+                const maxDim = 1080;
+                let w = img.width, h = img.height;
+                if (w > maxDim || h > maxDim) {
+                  if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                  else { w = Math.round(w * maxDim / h); h = maxDim; }
+                }
+                const c = document.createElement('canvas');
+                c.width = w; c.height = h;
+                c.getContext('2d').drawImage(img, 0, 0, w, h);
+                resolve(c.toDataURL('image/jpeg', 0.82).split(',')[1]);
+              };
+              img.onerror = reject;
+              img.src = reader.result;
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+
+          const list = await callGeminiMultiPayScanner(apiKey, base64);
+          if (!list.length) {
+            statusEl.textContent = 'No payments detected in that image. Try a clearer screenshot.';
+            return;
+          }
+          pendingPayRows = list.map(t => ({
+            keep: true,
+            date: (t.date && /^\d{4}-\d{2}-\d{2}$/.test(t.date)) ? t.date : activeDate,
+            type: t.type === 'Income' ? 'Income' : 'Expense',
+            mode: t.mode === 'Cash' ? 'Cash' : 'Online',
+            category: MONEY_CATEGORIES.includes(t.category) ? t.category : (t.type === 'Income' ? 'Other Income' : 'Other'),
+            amount: Math.max(0, Math.round(Number(t.amount) || 0)),
+            merchant: String(t.merchant || 'Payment').slice(0, 45),
+            purpose: ''
+          }));
+          statusEl.textContent = `✓ Extracted ${pendingPayRows.length} payments! Add purpose/category below and click Save.`;
+          renderPaySsReview();
+        } catch (err) {
+          statusEl.textContent = 'Scan error: ' + err.message;
+        }
+      }
+
+      document.getElementById('paySsInput').addEventListener('change', handlePayScreenshot);
+      document.getElementById('paySsCamInput').addEventListener('change', handlePayScreenshot);
+      document.getElementById('paySsCancelBtn').addEventListener('click', () => {
+        pendingPayRows = [];
+        renderPaySsReview();
+        document.getElementById('paySsStatus').textContent = 'Cancelled.';
+      });
+      document.getElementById('paySsSaveAllBtn').addEventListener('click', () => {
+        const selected = pendingPayRows.filter(r => r.keep && r.amount > 0);
+        if (!selected.length) return;
+        state.transactions = state.transactions || [];
+        selected.forEach((r, i) => {
+          const note = r.purpose.trim() ? `${r.purpose.trim()} (${r.merchant})` : r.merchant;
+          state.transactions.unshift({
+            id: 'tx_' + Date.now() + '_' + i,
+            date: r.date || activeDate,
+            type: r.type,
+            mode: r.mode,
+            category: r.category,
+            amount: r.amount,
+            note
+          });
+        });
+        pendingPayRows = [];
+        renderPaySsReview();
+        saveState();
+        renderAll();
+        document.getElementById('paySsStatus').textContent = `✓ Saved ${selected.length} transactions to your ledger!`;
+      });
+
+      function renderMoney() {
+        const mDateEl = document.getElementById('mDate');
+        if (!mDateEl.value) mDateEl.value = activeDate;
+
+        const { startStr, endStr, label } = getMoneyDateBounds();
+        if (moneyRangeMode !== 'all') {
+          document.getElementById('moneyFromDate').value = startStr;
+          document.getElementById('moneyToDate').value = endStr;
+        }
+        document.getElementById('moneyRangeSub').textContent = `Period: ${label} · Food kept separate from all other expenses`;
+
+        const allTxns = getAllUnifiedTransactions();
+        const inRange = allTxns.filter(t => (t.date || '') >= startStr && (t.date || '') <= endStr);
+
+        let totalIncome = 0, salaryIncome = 0, otherIncome = 0;
+        let totalSpent = 0, onlineSpent = 0, cashSpent = 0;
+        let foodSpent = 0, otherSpent = 0;
+        const catTotals = {};
+
+        inRange.forEach(t => {
+          const amt = Number(t.amount) || 0;
+          if (t.type === 'Income') {
+            totalIncome += amt;
+            if (t.category === 'Salary') salaryIncome += amt;
+            else otherIncome += amt;
+          } else {
+            totalSpent += amt;
+            if (t.mode === 'Cash') cashSpent += amt;
+            else onlineSpent += amt;
+            if (FOOD_CATS.has(t.category)) foodSpent += amt;
+            else otherSpent += amt;
+            const c = t.category || 'Other';
+            catTotals[c] = (catTotals[c] || 0) + amt;
+          }
+        });
+
+        const net = totalIncome - totalSpent;
+        const saveRate = totalIncome > 0 ? Math.round((net / totalIncome) * 100) : 0;
+        const foodPct = totalSpent > 0 ? Math.round((foodSpent / totalSpent) * 100) : 0;
+        const otherPct = totalSpent > 0 ? Math.max(0, 100 - foodPct) : 0;
+
+        document.getElementById('mKpiIncome').textContent = '₹' + totalIncome.toLocaleString('en-IN');
+        document.getElementById('mKpiIncomeSub').textContent = `Salary: ₹${salaryIncome.toLocaleString('en-IN')} · Other: ₹${otherIncome.toLocaleString('en-IN')}`;
+        document.getElementById('mKpiSpent').textContent = '₹' + totalSpent.toLocaleString('en-IN');
+        document.getElementById('mKpiModeSub').textContent = `Online: ₹${onlineSpent.toLocaleString('en-IN')} · Cash: ₹${cashSpent.toLocaleString('en-IN')}`;
+        const netEl = document.getElementById('mKpiNet');
+        netEl.textContent = (net >= 0 ? '₹' : '-₹') + Math.abs(net).toLocaleString('en-IN');
+        netEl.style.color = net >= 0 ? 'var(--success)' : 'var(--danger)';
+        document.getElementById('mKpiSaveRate').textContent = totalIncome > 0 ? `Savings rate: ${saveRate}%` : 'Log salary/income to see savings rate';
+        document.getElementById('mKpiFood').textContent = '₹' + foodSpent.toLocaleString('en-IN');
+        document.getElementById('mKpiOtherSub').textContent = `Food ${foodPct}% · Other ₹${otherSpent.toLocaleString('en-IN')} (${otherPct}%)`;
+
+        // Online vs Cash Bar
+        const onPct = totalSpent > 0 ? Math.round((onlineSpent / totalSpent) * 100) : 0;
+        const caPct = totalSpent > 0 ? Math.max(0, 100 - onPct) : 0;
+        document.getElementById('mOnlineBar').style.width = onPct + '%';
+        document.getElementById('mCashBar').style.width = caPct + '%';
+        document.getElementById('mOnlinePct').textContent = `₹${onlineSpent.toLocaleString('en-IN')} (${onPct}%)`;
+        document.getElementById('mCashPct').textContent = `₹${cashSpent.toLocaleString('en-IN')} (${caPct}%)`;
+
+        // Category Bars
+        const catEntries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+        document.getElementById('mCatCountPill').textContent = `${catEntries.length} categories`;
+        const catWrap = document.getElementById('mCategoryBars');
+        catWrap.innerHTML = '';
+        if (!catEntries.length) {
+          catWrap.innerHTML = '<div class="small muted">No expenses logged in this period yet.</div>';
+        } else {
+          catEntries.forEach(([cat, amt]) => {
+            const pct = totalSpent > 0 ? Math.round((amt / totalSpent) * 100) : 0;
+            const isFood = FOOD_CATS.has(cat);
+            const barColor = isFood ? 'var(--primary)' : 'var(--c-carbs)';
+            const row = document.createElement('div');
+            row.innerHTML = `
+              <div class="bar-head">
+                <span class="bold">${escapeHtml(cat)}${isFood ? ' <span class="small muted">(Food)</span>' : ''}</span>
+                <span class="tabular"><strong>₹${amt.toLocaleString('en-IN')}</strong> <span class="muted">(${pct}%)</span></span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${barColor};"></div></div>
+            `;
+            catWrap.appendChild(row);
+          });
+        }
+
+        // Daily Expense Trend SVG (last 14 days ending at activeDate)
+        const dList = [];
+        for (let i = 13; i >= 0; i--) {
+          const dt = addDays(activeDate, -i);
+          let fAmt = 0, oAmt = 0;
+          allTxns.filter(t => t.date === dt && t.type === 'Expense').forEach(t => {
+            if (FOOD_CATS.has(t.category)) fAmt += Number(t.amount) || 0;
+            else oAmt += Number(t.amount) || 0;
+          });
+          dList.push({ dt, fAmt, oAmt, tot: fAmt + oAmt });
+        }
+        const W = 440, H = 140, padL = 38, padR = 10, padT = 12, padB = 24;
+        const maxD = Math.max(500, ...dList.map(x => x.tot));
+        const stp = (W - padL - padR) / dList.length;
+        const bw = Math.max(8, stp * 0.6);
+        const yFn = v => padT + ((maxD - v) / maxD) * (H - padT - padB);
+        let svgBars = '';
+        dList.forEach((x, i) => {
+          const cx = padL + stp * i + stp / 2;
+          const bx = cx - bw / 2;
+          const yTot = yFn(x.tot);
+          const yOtherTop = yFn(x.oAmt);
+          const hOther = (H - padB) - yOtherTop;
+          const hFood = yOtherTop - yTot;
+          if (x.oAmt > 0) svgBars += `<rect x="${bx.toFixed(1)}" y="${yOtherTop.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, hOther).toFixed(1)}" rx="2" fill="var(--c-carbs)"><title>${x.dt}: Other ₹${x.oAmt}</title></rect>`;
+          if (x.fAmt > 0) svgBars += `<rect x="${bx.toFixed(1)}" y="${yTot.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, hFood).toFixed(1)}" rx="2" fill="var(--primary)"><title>${x.dt}: Food ₹${x.fAmt}</title></rect>`;
+          if (i === 0 || i === 6 || i === 13) {
+            svgBars += `<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="var(--muted)" font-size="10">${formatShortDate(x.dt)}</text>`;
+          }
+        });
+        document.getElementById('mDailyChartWrap').innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;">
+            <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--border)" stroke-width="1" />
+            <text x="${padL - 5}" y="${padT + 4}" text-anchor="end" fill="var(--muted)" font-size="9">₹${Math.round(maxD)}</text>
+            ${svgBars}
+          </svg>
+        `;
+
+        // Filterable Ledger
+        const q = (document.getElementById('mSearch').value || '').trim().toLowerCase();
+        const fType = document.getElementById('mFilterType').value;
+        const fScope = document.getElementById('mFilterScope').value;
+        const fMode = document.getElementById('mFilterMode').value;
+
+        const filtered = inRange.filter(t => {
+          if (fType !== 'all' && t.type !== fType) return false;
+          if (fMode !== 'all' && t.mode !== fMode) return false;
+          if (fScope === 'food' && !FOOD_CATS.has(t.category)) return false;
+          if (fScope === 'nonfood' && FOOD_CATS.has(t.category)) return false;
+          if (q && !(t.note || '').toLowerCase().includes(q) && !(t.category || '').toLowerCase().includes(q)) return false;
+          return true;
+        }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        const ledger = document.getElementById('mLedgerList');
+        ledger.innerHTML = '';
+        if (!filtered.length) {
+          ledger.innerHTML = '<div class="small muted" style="font-style:italic; padding:6px 2px;">No transactions match these filters. Upload a Paytm/GPay screenshot or add a payment above!</div>';
+          return;
+        }
+        filtered.forEach(t => {
+          const isInc = t.type === 'Income';
+          const row = document.createElement('div');
+          row.className = 'prep-row';
+          row.innerHTML = `
+            <div style="min-width:0; flex:1;">
+              <div class="bold" style="font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(t.note)}</div>
+              <div class="small muted tabular">
+                <span class="slot-tag">${escapeHtml(t.category)}</span>
+                <span class="slot-tag">${escapeHtml(t.mode)}</span>
+                ${escapeHtml(t.date)}
+              </div>
+            </div>
+            <div class="inline-row" style="flex-shrink:0;">
+              <span class="bold tabular" style="font-size:13px; color:${isInc ? 'var(--success)' : 'var(--text)'};">${isInc ? '+' : '-'}₹${(Number(t.amount) || 0).toLocaleString('en-IN')}</span>
+              <button data-tdel="${t.id}" class="btn-ghost" title="Remove" style="cursor:pointer;">✕</button>
+            </div>
+          `;
+          row.querySelector('[data-tdel]').addEventListener('click', () => {
+            if (t.fromFoodTab && t.linkedExpenseId) {
+              state.expenses = (state.expenses || []).filter(x => x.id !== t.linkedExpenseId);
+            } else {
+              state.transactions = (state.transactions || []).filter(x => x.id !== t.id);
+            }
+            saveState();
+            renderAll();
+          });
+          ledger.appendChild(row);
+        });
       }
 
       renderAll();
