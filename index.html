@@ -717,12 +717,16 @@
             <span>👟 Steps</span>
             <span class="tabular"><strong id="stepsVal">0</strong> / <span id="stepsTarget">10,000</span></span>
           </div>
-          <div class="inline-row">
+          <div class="inline-row" style="margin-bottom:6px;">
             <div class="bar-track" style="flex:1;">
               <div id="stepsBar" class="bar-fill" style="width:0%; background:var(--c-steps);"></div>
             </div>
             <button id="stepsPlus" class="btn btn-sm">+1k</button>
           </div>
+          <form id="exactStepsForm" class="inline-row">
+            <input id="exactStepsInput" type="number" min="0" max="100000" placeholder="Exact steps (e.g. 8450)" class="tabular" style="padding:4px 8px; font-size:12px;" />
+            <button type="submit" class="btn btn-sm" style="flex-shrink:0;">Set</button>
+          </form>
         </div>
       </div>
 
@@ -752,9 +756,10 @@
     <!-- Tabs -->
     <nav class="tabs">
       <button data-tab="today" class="tab-btn active">🍽 Today</button>
+      <button data-tab="gym" class="tab-btn">🏋️ Gym</button>
       <button data-tab="trends" class="tab-btn">📈 Pro Analytics</button>
+      <button data-tab="budget" class="tab-btn">🛒 Budget &amp; Bills</button>
       <button data-tab="prep" class="tab-btn">✅ Prep &amp; Backup</button>
-      <button data-tab="budget" class="tab-btn">🛒 Monthly Budget</button>
     </nav>
 
     <!-- TAB 1: TODAY -->
@@ -848,20 +853,39 @@
               </div>
               <div id="aiStatusText" class="small muted"></div>
 
-              <!-- AI Result Card -->
+              <!-- AI Result Card (with Manual Override Editor) -->
               <div id="aiResultBox"
                 style="display:none; padding:10px 12px; border-radius:10px; background:var(--bg); border:1px solid var(--primary);">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:8px;">
                   <div>
                     <div id="aiResName" class="bold" style="font-size:13px;"></div>
                     <div id="aiResMacros" class="small tabular" style="color:var(--primary); margin-top:2px;"></div>
                   </div>
-                  <button id="aiQuickLogBtn" type="button" class="btn btn-primary btn-sm" style="flex-shrink:0;">✓ Add
-                    to Log</button>
+                  <button id="aiQuickLogBtn" type="button" class="btn btn-primary btn-sm" style="flex-shrink:0;">✓ Save / Update</button>
                 </div>
-                <ul id="aiResItems" class="small muted" style="margin:8px 0 0; padding-left:16px;"></ul>
-                <div class="small muted" style="margin-top:6px;">Also pre-filled below if you want to adjust numbers
-                  first.</div>
+                <ul id="aiResItems" class="small muted" style="margin:0 0 8px; padding-left:16px;"></ul>
+                <div style="border-top:1px solid var(--border); padding-top:8px;">
+                  <div class="small muted" style="margin-bottom:6px;">✏️ Manual override — edit anything Gemini estimated:</div>
+                  <input id="aiEditName" type="text" placeholder="Meal name" style="font-size:12px; padding:6px 8px; margin-bottom:6px;" />
+                  <div class="form-grid-4">
+                    <div>
+                      <label class="small muted">kcal</label>
+                      <input id="aiEditCal" type="number" min="0" class="tabular" style="font-size:12px; padding:5px 7px;" />
+                    </div>
+                    <div>
+                      <label class="small muted">P (g)</label>
+                      <input id="aiEditP" type="number" min="0" class="tabular" style="font-size:12px; padding:5px 7px;" />
+                    </div>
+                    <div>
+                      <label class="small muted">C (g)</label>
+                      <input id="aiEditC" type="number" min="0" class="tabular" style="font-size:12px; padding:5px 7px;" />
+                    </div>
+                    <div>
+                      <label class="small muted">F (g)</label>
+                      <input id="aiEditF" type="number" min="0" class="tabular" style="font-size:12px; padding:5px 7px;" />
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -977,18 +1001,27 @@
 
     <!-- TAB 2: PRO ANALYTICS -->
     <section id="panel-trends" class="panel">
-      <!-- Timeframe Switcher -->
-      <div
-        style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
-        <div>
-          <div class="bold" style="font-size:15px;">Advanced Cut Analytics</div>
-          <div class="small muted">Moving averages, projected goal date, adherence heatmap &amp; meal intelligence</div>
+      <!-- Timeframe & Custom Date Range Switcher -->
+      <div class="card" style="padding:12px 14px; margin-bottom:14px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <div class="bold" style="font-size:15px;">Advanced Cut Analytics</div>
+            <div id="anRangeSubtitle" class="small muted">Moving averages, water &amp; steps, projected goal date &amp; day-wise log</div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;" id="rangeBtns">
+            <button type="button" data-range="7" class="btn btn-sm btn-primary range-btn">7D</button>
+            <button type="button" data-range="14" class="btn btn-sm range-btn">14D</button>
+            <button type="button" data-range="30" class="btn btn-sm range-btn">30D</button>
+            <button type="button" data-range="thisMonth" class="btn btn-sm range-btn">This Month</button>
+            <button type="button" data-range="lastMonth" class="btn btn-sm range-btn">Last Month</button>
+          </div>
         </div>
-        <div class="inline-row" id="rangeBtns">
-          <button type="button" data-range="7" class="btn btn-sm btn-primary range-btn">7D</button>
-          <button type="button" data-range="14" class="btn btn-sm range-btn">14D</button>
-          <button type="button" data-range="30" class="btn btn-sm range-btn">30D</button>
-          <button type="button" data-range="90" class="btn btn-sm range-btn">90D</button>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+          <span class="small muted">Custom Date Range:</span>
+          <input id="anFromDate" type="date" style="width:auto; font-size:12px; padding:5px 8px;" />
+          <span class="small muted">to</span>
+          <input id="anToDate" type="date" style="width:auto; font-size:12px; padding:5px 8px;" />
+          <button id="anApplyCustomBtn" type="button" class="btn btn-sm btn-primary">Apply</button>
         </div>
       </div>
 
@@ -1086,6 +1119,59 @@
           <div class="small muted" style="margin-bottom:12px;">Auto-calculated from your logs, weigh-ins &amp; food
             spend</div>
           <div id="bodyInsightsWrap" class="stack" style="gap:8px;"></div>
+        </div>
+      </div>
+
+      <!-- Water Intake & Exact Steps Charts -->
+      <div class="two-col-even" style="margin-bottom:16px;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div>
+              <div class="bold">💧 Daily Water Intake (L)</div>
+              <div class="small muted">Bars = liters · Dashed = daily water target</div>
+            </div>
+            <span id="avgWaterLabel" class="pill tabular"></span>
+          </div>
+          <div id="waterChartWrap"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div>
+              <div class="bold">👟 Daily Steps Trend</div>
+              <div class="small muted">Bars = exact steps · Dashed = daily step goal</div>
+            </div>
+            <span id="avgStepsLabel" class="pill tabular"></span>
+          </div>
+          <div id="stepsChartWrap"></div>
+        </div>
+      </div>
+
+      <!-- Day-Wise Breakdown Table -->
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <div>
+            <div class="bold">📅 Day-Wise Breakdown</div>
+            <div class="small muted">Tap any date to jump to that day's log</div>
+          </div>
+          <span id="dayWiseCount" class="pill tabular"></span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; font-size:12px;">
+            <thead>
+              <tr style="border-bottom:1px solid var(--border); color:var(--muted); text-align:left;">
+                <th style="padding:7px 6px;">Date</th>
+                <th style="padding:7px 6px;">Calories</th>
+                <th style="padding:7px 6px;">Protein</th>
+                <th style="padding:7px 6px;">💧 Water</th>
+                <th style="padding:7px 6px;">👟 Steps</th>
+                <th style="padding:7px 6px;">🏋️ Gym</th>
+                <th style="padding:7px 6px;">💸 Spend</th>
+                <th style="padding:7px 6px;">Score</th>
+              </tr>
+            </thead>
+            <tbody id="dayWiseTableBody"></tbody>
+          </table>
         </div>
       </div>
 
@@ -1217,18 +1303,31 @@
         </form>
       </div>
 
-      <!-- Actual Food Spend Log -->
+      <!-- Actual Food Spend Log + AI Bill Scanner -->
       <div class="card" style="margin-top:16px;">
         <div
           style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
           <div>
-            <div class="bold">💸 Actual Food Spend Log</div>
-            <div class="small muted">Track every rupee you actually spend on groceries, orders &amp; eating out</div>
+            <div class="bold">💸 Actual Food Spend Log &amp; AI Bill Scanner</div>
+            <div class="small muted">Scan any Blinkit/Amazon/shop bill with Gemini AI or enter spend manually</div>
           </div>
           <div class="inline-row">
             <span id="monthSpendPill" class="pill tabular" style="color:var(--primary);">This month: ₹0</span>
             <span id="monthSpendVsBudget" class="small muted tabular"></span>
           </div>
+        </div>
+
+        <!-- AI Bill Upload Bar -->
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px; margin-bottom:12px; border-radius:10px; background:var(--bg); border:1px dashed var(--border);">
+          <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+            📸 Scan Bill Photo
+            <input id="billCameraInput" type="file" accept="image/*" capture="environment" style="display:none;" />
+          </label>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            🖼 Upload Bill / Receipt
+            <input id="billFileInput" type="file" accept="image/*" style="display:none;" />
+          </label>
+          <span id="billStatusText" class="small muted">Uses your free Gemini key — auto-fills store, items &amp; total ₹ below.</span>
         </div>
 
         <form id="addExpenseForm" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
@@ -1247,6 +1346,129 @@
         </form>
 
         <div id="expenseList" class="stack" style="gap:6px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: GYM TRACKER -->
+    <section id="panel-gym" class="panel">
+      <div class="kpi-grid" style="margin-bottom:16px;">
+        <div class="card">
+          <div class="kpi-label">Today's Volume</div>
+          <div id="gymTodayVol" class="big-num tabular" style="color:var(--primary);">0 kg</div>
+          <div id="gymTodaySets" class="small muted tabular" style="margin-top:4px;">0 exercises · 0 sets</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Gym Days (This Month)</div>
+          <div id="gymMonthDays" class="big-num tabular" style="color:var(--success);">0</div>
+          <div class="small muted" style="margin-top:4px;">Target: 3–5 sessions/week</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Personal Records</div>
+          <div id="gymPrCount" class="big-num tabular" style="color:var(--warning);">0</div>
+          <div class="small muted" style="margin-top:4px;">Exercises tracked</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Est. Session Burn</div>
+          <div id="gymEstBurn" class="big-num tabular">~0 kcal</div>
+          <div class="small muted" style="margin-top:4px;">Strength + cardio estimate</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- Left: Quick Templates & Log Form -->
+        <div class="stack">
+          <div class="card">
+            <div class="bold" style="margin-bottom:4px;">⚡ Quick Gym Split Templates</div>
+            <div class="small muted" style="margin-bottom:10px;">Tap a workout day to load beginner-friendly exercises</div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+              <button type="button" data-split="Push" class="btn btn-sm gym-split-btn">Push (Chest/Shldr/Tri)</button>
+              <button type="button" data-split="Pull" class="btn btn-sm gym-split-btn">Pull (Back/Biceps)</button>
+              <button type="button" data-split="Legs" class="btn btn-sm gym-split-btn">Legs &amp; Core</button>
+              <button type="button" data-split="FullBody" class="btn btn-sm gym-split-btn">Full Body</button>
+              <button type="button" data-split="Cardio" class="btn btn-sm gym-split-btn">Cardio / Walk</button>
+            </div>
+            <div id="gymTemplateList" class="stack" style="gap:6px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="bold" style="margin-bottom:10px;">Log Exercise Set</div>
+            <form id="gymLogForm" class="stack" style="gap:10px;">
+              <div style="display:grid; grid-template-columns:2fr 1fr; gap:8px;">
+                <input id="gymExName" list="gymExerciseSuggestions" type="text" required placeholder="Exercise (e.g. Bench Press)" />
+                <datalist id="gymExerciseSuggestions">
+                  <option value="Flat Barbell Bench Press"></option>
+                  <option value="Incline Dumbbell Press"></option>
+                  <option value="Chest Fly Machine"></option>
+                  <option value="Overhead Dumbbell Press"></option>
+                  <option value="Lateral Raises"></option>
+                  <option value="Tricep Rope Pushdown"></option>
+                  <option value="Lat Pulldown"></option>
+                  <option value="Seated Cable Row"></option>
+                  <option value="Dumbbell Row"></option>
+                  <option value="Face Pulls"></option>
+                  <option value="Dumbbell Bicep Curl"></option>
+                  <option value="Hammer Curl"></option>
+                  <option value="Barbell / Goblet Squat"></option>
+                  <option value="Leg Press"></option>
+                  <option value="Romanian Deadlift"></option>
+                  <option value="Leg Curl Machine"></option>
+                  <option value="Calf Raises"></option>
+                  <option value="Plank / Hanging Knee Raise"></option>
+                  <option value="Incline Treadmill Walk (min)"></option>
+                  <option value="Cycling / Elliptical (min)"></option>
+                </datalist>
+                <select id="gymMuscle">
+                  <option value="Chest">Chest</option>
+                  <option value="Back">Back</option>
+                  <option value="Legs">Legs</option>
+                  <option value="Shoulders">Shoulders</option>
+                  <option value="Arms">Arms</option>
+                  <option value="Core">Core</option>
+                  <option value="Cardio">Cardio</option>
+                </select>
+              </div>
+              <div class="form-grid-4">
+                <div>
+                  <label class="small muted">Sets</label>
+                  <input id="gymSets" type="number" min="1" value="3" required class="tabular" />
+                </div>
+                <div>
+                  <label class="small muted">Reps / Min</label>
+                  <input id="gymReps" type="number" min="1" value="12" required class="tabular" />
+                </div>
+                <div>
+                  <label class="small muted">Weight (kg)</label>
+                  <input id="gymWeight" type="number" min="0" step="0.5" value="0" class="tabular" />
+                </div>
+                <div>
+                  <label class="small muted">Note</label>
+                  <input id="gymNote" type="text" placeholder="e.g. PR!" />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">+ Log Exercise</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Right: Today's Gym Session + PR Board -->
+        <div class="stack">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <div>
+                <div class="bold">Today's Workout — <span id="gymDateLabel" style="color:var(--primary);"></span></div>
+                <div class="small muted">Auto-checks your daily Workout habit when you log an exercise</div>
+              </div>
+              <button id="clearGymDayBtn" type="button" class="btn-ghost small" style="cursor:pointer;">Clear</button>
+            </div>
+            <div id="gymTodayList" class="stack" style="gap:8px;"></div>
+          </div>
+
+          <div class="card">
+            <div class="bold" style="margin-bottom:4px;">🏆 Personal Records (PRs) &amp; Muscle Balance</div>
+            <div class="small muted" style="margin-bottom:10px;">Heaviest weight logged per exercise across your entire cut</div>
+            <div id="gymPrList" class="stack" style="gap:6px;"></div>
+          </div>
+        </div>
       </div>
     </section>
   </div>
@@ -1455,10 +1677,13 @@
 
       function ensureDay(dateStr) {
         if (!state.days[dateStr]) {
-          state.days[dateStr] = { meals: [], skipped: {}, waterMl: 0, steps: 0, workout: false };
+          state.days[dateStr] = { meals: [], skipped: {}, gym: [], waterMl: 0, steps: 0, workout: false };
         }
         if (!state.days[dateStr].skipped) {
           state.days[dateStr].skipped = {};
+        }
+        if (!Array.isArray(state.days[dateStr].gym)) {
+          state.days[dateStr].gym = [];
         }
         return state.days[dateStr];
       }
@@ -1779,6 +2004,7 @@
         renderTrends();
         renderPrep();
         renderBudget();
+        renderGym();
       }
 
       function renderPresets() {
@@ -2012,12 +2238,61 @@
         }
       }
 
+      let analyticsRangeMode = '7';
+      let analyticsCustomFrom = '';
+      let analyticsCustomTo = '';
+
+      function getAnalyticsDateList() {
+        let startStr = '', endStr = activeDate;
+        if (analyticsRangeMode === 'thisMonth') {
+          startStr = activeDate.slice(0, 7) + '-01';
+          endStr = activeDate;
+        } else if (analyticsRangeMode === 'lastMonth') {
+          const d = new Date(activeDate + 'T12:00:00');
+          const firstOfLast = new Date(d.getFullYear(), d.getMonth() - 1, 1);
+          const lastOfLast = new Date(d.getFullYear(), d.getMonth(), 0);
+          const fmt = dt => {
+            const tz = dt.getTimezoneOffset() * 60000;
+            return new Date(dt - tz).toISOString().slice(0, 10);
+          };
+          startStr = fmt(firstOfLast);
+          endStr = fmt(lastOfLast);
+        } else if (analyticsRangeMode === 'custom' && analyticsCustomFrom && analyticsCustomTo) {
+          startStr = analyticsCustomFrom <= analyticsCustomTo ? analyticsCustomFrom : analyticsCustomTo;
+          endStr = analyticsCustomFrom <= analyticsCustomTo ? analyticsCustomTo : analyticsCustomFrom;
+        } else {
+          const n = parseInt(analyticsRangeMode, 10) || 7;
+          startStr = addDays(activeDate, -(n - 1));
+          endStr = activeDate;
+        }
+        const list = [];
+        let cur = startStr;
+        let guard = 0;
+        while (cur <= endStr && guard < 120) {
+          list.push(cur);
+          cur = addDays(cur, 1);
+          guard++;
+        }
+        return { startStr, endStr, dates: list };
+      }
+
       document.querySelectorAll('.range-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          analyticsRangeDays = parseInt(btn.dataset.range, 10) || 7;
+          analyticsRangeMode = btn.dataset.range || '7';
           document.querySelectorAll('.range-btn').forEach(b => b.classList.toggle('btn-primary', b === btn));
           renderTrends();
         });
+      });
+
+      document.getElementById('anApplyCustomBtn').addEventListener('click', () => {
+        const f = document.getElementById('anFromDate').value;
+        const t = document.getElementById('anToDate').value;
+        if (!f || !t) return;
+        analyticsRangeMode = 'custom';
+        analyticsCustomFrom = f;
+        analyticsCustomTo = t;
+        document.querySelectorAll('.range-btn').forEach(b => b.classList.remove('btn-primary'));
+        renderTrends();
       });
 
       function renderTrends() {
@@ -2030,11 +2305,13 @@
         const latestW = sortedW.length ? sortedW[sortedW.length - 1].kg : g.startWeight;
         document.getElementById('avgWeightLabel').textContent = `7d avg: ${avgW.toFixed(1)} kg`;
 
-        // Collect range stats
-        const rangeDays = [];
-        for (let i = analyticsRangeDays - 1; i >= 0; i--) {
-          rangeDays.push(computeDayStats(addDays(activeDate, -i)));
-        }
+        // Collect range stats from selected preset or custom range
+        const { startStr, endStr, dates } = getAnalyticsDateList();
+        document.getElementById('anFromDate').value = startStr;
+        document.getElementById('anToDate').value = endStr;
+        document.getElementById('anRangeSubtitle').textContent = `Showing ${formatShortDate(startStr)} – ${formatShortDate(endStr)} (${dates.length} days)`;
+
+        const rangeDays = dates.map(dStr => computeDayStats(dStr));
         const mealDays = rangeDays.filter(d => d.cal > 0);
         const avgCal = mealDays.length ? Math.round(mealDays.reduce((s, d) => s + d.cal, 0) / mealDays.length) : 0;
         const avgP = mealDays.length ? Math.round(mealDays.reduce((s, d) => s + d.p, 0) / mealDays.length) : 0;
@@ -2045,10 +2322,15 @@
         const workouts = rangeDays.filter(d => d.workout).length;
         const stepDays = rangeDays.filter(d => d.steps > 0);
         const avgSteps = stepDays.length ? Math.round(stepDays.reduce((s, d) => s + d.steps, 0) / stepDays.length) : 0;
+        const totalSteps = rangeDays.reduce((s, d) => s + d.steps, 0);
+        const waterDays = rangeDays.filter(d => d.waterMl > 0);
+        const avgWaterL = waterDays.length ? (waterDays.reduce((s, d) => s + d.waterMl, 0) / waterDays.length / 1000) : 0;
         const scoredDays = rangeDays.filter(d => d.logged);
         const avgScore = scoredDays.length ? Math.round(scoredDays.reduce((s, d) => s + d.score, 0) / scoredDays.length) : 0;
 
-        document.getElementById('avgCalLabel').textContent = `${analyticsRangeDays}d avg: ${avgCal.toLocaleString()} kcal`;
+        document.getElementById('avgCalLabel').textContent = `Avg: ${avgCal.toLocaleString()} kcal`;
+        document.getElementById('avgWaterLabel').textContent = `Avg: ${avgWaterL.toFixed(2)} L/d`;
+        document.getElementById('avgStepsLabel').textContent = `Avg: ${avgSteps.toLocaleString()} · Total: ${totalSteps.toLocaleString()}`;
 
         // 1. Executive KPIs
         const avgDeficit = avgCal > 0 ? (estTdee - avgCal) : (estTdee - g.cal);
@@ -2089,7 +2371,7 @@
 
         // 2. Weight Trend + 7-Day Moving Avg SVG
         const W = 480, H = 210, padL = 40, padR = 16, padT = 16, padB = 28;
-        const wPoints = sortedW.slice(-Math.max(14, analyticsRangeDays));
+        const wPoints = sortedW.slice(-Math.max(14, dates.length));
         const allVals = wPoints.map(x => x.kg).concat([g.goalWeight, g.startWeight]);
         const minY = Math.floor(Math.min(...allVals) - 1);
         const maxY = Math.ceil(Math.max(...allVals) + 1);
@@ -2127,7 +2409,7 @@
         `;
 
         // 3. Calories + Protein Overlay Chart
-        const chartDays = rangeDays.slice(-Math.min(analyticsRangeDays, 30));
+        const chartDays = rangeDays.slice(-Math.min(dates.length, 31));
         const maxCal = Math.max(g.cal * 1.25, ...chartDays.map(d => d.cal), 2000);
         const maxP = Math.max(g.p * 1.2, ...chartDays.map(d => d.p), 160);
         const step = (W - padL - padR) / Math.max(1, chartDays.length);
@@ -2324,6 +2606,90 @@
             <div class="muted tabular">${monthSpend > 0 ? `Spent <strong style="color:var(--text);">₹${monthSpend.toLocaleString('en-IN')}</strong> this month (~₹${spendPerDay}/day)` : 'Log orders in 🛒 Monthly Budget to track ₹/day & cost efficiency.'}</div>
           </div>
         `;
+
+        // 7b. Water Intake & Exact Steps SVG Charts + Day-Wise Breakdown Table
+        const wsDays = rangeDays.slice(-31);
+        const wsStep = (W - padL - padR) / Math.max(1, wsDays.length);
+        const wsBarW = Math.max(4, Math.min(28, wsStep * 0.6));
+
+        // Water Chart
+        const maxWater = Math.max(g.waterMl * 1.2, ...wsDays.map(d => d.waterMl), 3500);
+        const wY = (v) => padT + ((maxWater - v) / maxWater) * (H - padT - padB);
+        const wTargetY = wY(g.waterMl);
+        let wBars = '';
+        wsDays.forEach((d, i) => {
+          const cx = padL + wsStep * i + wsStep / 2;
+          const bx = cx - wsBarW / 2;
+          const by = wY(d.waterMl);
+          const bh = Math.max(0, (H - padB) - by);
+          const col = d.waterMl >= g.waterMl ? 'var(--success)' : 'var(--c-water)';
+          wBars += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${wsBarW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${col}" opacity="0.9"><title>${d.date}: ${(d.waterMl / 1000).toFixed(2)} L</title></rect>`;
+          if (wsDays.length <= 10 || i === 0 || i === wsDays.length - 1 || i % Math.ceil(wsDays.length / 6) === 0) {
+            wBars += `<text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="var(--muted)" font-size="10">${formatShortDate(d.date)}</text>`;
+          }
+        });
+        document.getElementById('waterChartWrap').innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;">
+            <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--border)" stroke-width="1" />
+            <line x1="${padL}" y1="${wTargetY.toFixed(1)}" x2="${W - padR}" y2="${wTargetY.toFixed(1)}" stroke="var(--c-water)" stroke-width="1.5" stroke-dasharray="4 4" />
+            <text x="${padL - 6}" y="${(wTargetY + 3).toFixed(1)}" text-anchor="end" fill="var(--c-water)" font-size="10">${(g.waterMl / 1000).toFixed(1)}L</text>
+            ${wBars}
+          </svg>
+        `;
+
+        // Steps Chart
+        const maxSteps = Math.max(g.steps * 1.2, ...wsDays.map(d => d.steps), 10000);
+        const sY = (v) => padT + ((maxSteps - v) / maxSteps) * (H - padT - padB);
+        const sTargetY = sY(g.steps);
+        let sBars = '';
+        wsDays.forEach((d, i) => {
+          const cx = padL + wsStep * i + wsStep / 2;
+          const bx = cx - wsBarW / 2;
+          const by = sY(d.steps);
+          const bh = Math.max(0, (H - padB) - by);
+          const col = d.steps >= g.steps ? 'var(--success)' : 'var(--c-steps)';
+          sBars += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${wsBarW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${col}" opacity="0.9"><title>${d.date}: ${d.steps.toLocaleString()} steps</title></rect>`;
+          if (wsDays.length <= 10 || i === 0 || i === wsDays.length - 1 || i % Math.ceil(wsDays.length / 6) === 0) {
+            sBars += `<text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="var(--muted)" font-size="10">${formatShortDate(d.date)}</text>`;
+          }
+        });
+        document.getElementById('stepsChartWrap').innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;">
+            <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--border)" stroke-width="1" />
+            <line x1="${padL}" y1="${sTargetY.toFixed(1)}" x2="${W - padR}" y2="${sTargetY.toFixed(1)}" stroke="var(--c-steps)" stroke-width="1.5" stroke-dasharray="4 4" />
+            <text x="${padL - 6}" y="${(sTargetY + 3).toFixed(1)}" text-anchor="end" fill="var(--c-steps)" font-size="10">${Math.round(g.steps / 1000)}k</text>
+            ${sBars}
+          </svg>
+        `;
+
+        // Day-Wise Breakdown Table
+        const dwBody = document.getElementById('dayWiseTableBody');
+        dwBody.innerHTML = '';
+        const revDays = rangeDays.slice().reverse();
+        document.getElementById('dayWiseCount').textContent = `${revDays.length} days`;
+        revDays.forEach(d => {
+          const daySpend = (state.expenses || []).filter(e => e.date === d.date).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+          const gymCount = (state.days[d.date] && Array.isArray(state.days[d.date].gym)) ? state.days[d.date].gym.length : 0;
+          const tr = document.createElement('tr');
+          tr.style.cssText = 'border-bottom:1px solid var(--border); cursor:pointer;';
+          tr.innerHTML = `
+            <td style="padding:7px 6px; font-weight:600; color:var(--primary); white-space:nowrap;" class="tabular">${formatShortDate(d.date)}</td>
+            <td style="padding:7px 6px;" class="tabular">${d.cal > 0 ? d.cal.toLocaleString() : '—'}</td>
+            <td style="padding:7px 6px;" class="tabular">${d.p > 0 ? Math.round(d.p) + 'g' : '—'}</td>
+            <td style="padding:7px 6px;" class="tabular">${d.waterMl > 0 ? (d.waterMl / 1000).toFixed(2) + 'L' : '—'}</td>
+            <td style="padding:7px 6px;" class="tabular">${d.steps > 0 ? d.steps.toLocaleString() : '—'}</td>
+            <td style="padding:7px 6px;">${gymCount > 0 ? `🏋️ ${gymCount}` : (d.workout ? '✓' : '—')}</td>
+            <td style="padding:7px 6px;" class="tabular">${daySpend > 0 ? '₹' + daySpend.toLocaleString('en-IN') : '—'}</td>
+            <td style="padding:7px 6px; font-weight:600; color:${d.score >= 75 ? 'var(--success)' : (d.score >= 45 ? 'var(--warning)' : 'var(--muted)')};" class="tabular">${d.logged ? d.score : '—'}</td>
+          `;
+          tr.addEventListener('click', () => {
+            activeDate = d.date;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'today'));
+            document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-today'));
+            renderAll();
+          });
+          dwBody.appendChild(tr);
+        });
 
         // 8. Weight Log History
         const hist = document.getElementById('weightHistoryList');
@@ -2557,6 +2923,17 @@
       document.getElementById('waterPlus').addEventListener('click', () => { const d = ensureDay(activeDate); d.waterMl = (d.waterMl || 0) + 250; saveState(); renderAll(); });
       document.getElementById('waterMinus').addEventListener('click', () => { const d = ensureDay(activeDate); d.waterMl = Math.max(0, (d.waterMl || 0) - 250); saveState(); renderAll(); });
       document.getElementById('stepsPlus').addEventListener('click', () => { const d = ensureDay(activeDate); d.steps = (d.steps || 0) + 1000; saveState(); renderAll(); });
+      document.getElementById('exactStepsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('exactStepsInput');
+        const val = parseInt(inp.value, 10);
+        if (isNaN(val) || val < 0) return;
+        const d = ensureDay(activeDate);
+        d.steps = val;
+        inp.value = '';
+        saveState();
+        renderAll();
+      });
       document.getElementById('workoutToggle').addEventListener('change', (e) => { const d = ensureDay(activeDate); d.workout = e.target.checked; saveState(); });
 
       document.getElementById('quickWeightForm').addEventListener('submit', (e) => {
@@ -2926,10 +3303,15 @@ Return ONLY JSON with keys: "name" (short string), "cal" (int), "p" (int), "c" (
             items: Array.isArray(data.items) ? data.items : []
           };
 
-          // Show Result Card
+          // Show Result Card & populate inline Manual Override editor
           document.getElementById('aiResName').textContent = aiLastResult.name;
           document.getElementById('aiResMacros').textContent =
             `${aiLastResult.cal} kcal · P ${aiLastResult.p}g · C ${aiLastResult.c}g · F ${aiLastResult.f}g`;
+          document.getElementById('aiEditName').value = aiLastResult.name;
+          document.getElementById('aiEditCal').value = aiLastResult.cal;
+          document.getElementById('aiEditP').value = aiLastResult.p;
+          document.getElementById('aiEditC').value = aiLastResult.c;
+          document.getElementById('aiEditF').value = aiLastResult.f;
           const ul = document.getElementById('aiResItems');
           ul.innerHTML = '';
           aiLastResult.items.forEach(line => {
@@ -2939,10 +3321,10 @@ Return ONLY JSON with keys: "name" (short string), "cal" (int), "p" (int), "c" (
           });
           document.getElementById('aiResultBox').style.display = 'block';
 
+          const quickBtn = document.getElementById('aiQuickLogBtn');
           if (document.getElementById('aiAutoLog').checked) {
             const day = ensureDay(activeDate);
             delete day.skipped[slot];
-            // If re-analyzing the same photo (e.g. with a hint), replace the previous entry instead of duplicating
             if (aiLastLoggedMealId) {
               day.meals = day.meals.filter(m => m.id !== aiLastLoggedMealId);
             }
@@ -2959,18 +3341,13 @@ Return ONLY JSON with keys: "name" (short string), "cal" (int), "p" (int), "c" (
             });
             saveState();
             renderAll();
-            document.getElementById('aiQuickLogBtn').style.display = 'none';
-            statusEl.textContent = `✓ Auto-logged "${aiLastResult.name}" to ${slot} (once — no need to click Add Meal below).`;
+            quickBtn.style.display = 'inline-flex';
+            quickBtn.textContent = '✓ Update Meal';
+            statusEl.textContent = `✓ Auto-logged "${aiLastResult.name}" — edit any number below & tap Update Meal if needed.`;
           } else {
-            // Only pre-fill Custom Meal form when Auto-log is OFF so it never gets double-added
-            document.getElementById('foodName').value = aiLastResult.name;
-            document.getElementById('foodSlot').value = aiLastResult.slot;
-            document.getElementById('foodCal').value = aiLastResult.cal;
-            document.getElementById('foodP').value = aiLastResult.p;
-            document.getElementById('foodC').value = aiLastResult.c;
-            document.getElementById('foodF').value = aiLastResult.f;
-            document.getElementById('aiQuickLogBtn').style.display = 'inline-flex';
-            statusEl.textContent = 'Done! Review or tap Add to Log.';
+            quickBtn.style.display = 'inline-flex';
+            quickBtn.textContent = '✓ Add to Log';
+            statusEl.textContent = 'Done! Edit any number below or tap Add to Log.';
           }
         } catch (err) {
           statusEl.textContent = 'Error: ' + err.message;
@@ -2982,31 +3359,281 @@ Return ONLY JSON with keys: "name" (short string), "cal" (int), "p" (int), "c" (
       });
 
       document.getElementById('aiQuickLogBtn').addEventListener('click', () => {
-        if (!aiLastResult || aiLastLoggedMealId) return;
+        const name = (document.getElementById('aiEditName').value || '').trim() || (aiLastResult && aiLastResult.name) || 'Scanned Meal';
         const slot = document.getElementById('aiSlot').value;
+        const cal = Math.max(0, parseInt(document.getElementById('aiEditCal').value, 10) || 0);
+        const p = Math.max(0, parseInt(document.getElementById('aiEditP').value, 10) || 0);
+        const c = Math.max(0, parseInt(document.getElementById('aiEditC').value, 10) || 0);
+        const f = Math.max(0, parseInt(document.getElementById('aiEditF').value, 10) || 0);
+
         const day = ensureDay(activeDate);
         delete day.skipped[slot];
-        const mealId = 'm_' + Date.now();
-        aiLastLoggedMealId = mealId;
-        day.meals.push({
-          id: mealId,
-          name: aiLastResult.name,
-          slot,
-          cal: aiLastResult.cal,
-          p: aiLastResult.p,
-          c: aiLastResult.c,
-          f: aiLastResult.f
-        });
-        // Clear custom form so it cannot be accidentally submitted a second time
-        document.getElementById('customFoodForm').reset();
-        document.getElementById('foodP').value = 0;
-        document.getElementById('foodC').value = 0;
-        document.getElementById('foodF').value = 0;
+        if (aiLastLoggedMealId) {
+          // Update the already-logged meal in place (no duplicate!)
+          const existing = day.meals.find(m => m.id === aiLastLoggedMealId);
+          if (existing) {
+            existing.name = name; existing.slot = slot; existing.cal = cal; existing.p = p; existing.c = c; existing.f = f;
+          } else {
+            const mealId = 'm_' + Date.now();
+            aiLastLoggedMealId = mealId;
+            day.meals.push({ id: mealId, name, slot, cal, p, c, f });
+          }
+          document.getElementById('aiStatusText').textContent = `✓ Updated "${name}" (${cal} kcal · ${p}g P) in ${slot}!`;
+        } else {
+          const mealId = 'm_' + Date.now();
+          aiLastLoggedMealId = mealId;
+          day.meals.push({ id: mealId, name, slot, cal, p, c, f });
+          document.getElementById('aiQuickLogBtn').textContent = '✓ Update Meal';
+          document.getElementById('aiStatusText').textContent = `✓ Logged "${name}" (${cal} kcal · ${p}g P) to ${slot}!`;
+        }
+        document.getElementById('aiResName').textContent = name;
+        document.getElementById('aiResMacros').textContent = `${cal} kcal · P ${p}g · C ${c}g · F ${f}g`;
         saveState();
         renderAll();
-        document.getElementById('aiStatusText').textContent = `✓ Logged "${aiLastResult.name}" to ${slot}!`;
-        document.getElementById('aiResultBox').style.display = 'none';
       });
+
+      // ============================
+      // AI BILL / RECEIPT SCANNER (Gemini Free Tier)
+      // ============================
+      async function callGeminiBillScanner(apiKey, base64Img) {
+        const prompt = `Read this grocery/food bill or receipt photo (often Blinkit, Amazon, Zomato, Swiggy, supermarket, or Indian local shop).
+Return ONLY JSON with these exact keys:
+- "note": concise summary of store + key items (max 55 chars, e.g. "Blinkit: Chicken, Eggs, Curd")
+- "source": one of "Blinkit", "Amazon", "Local Shop", "Eating Out"
+- "amount": total paid amount in INR as an integer
+- "date": YYYY-MM-DD if visible on receipt, else empty string ""`;
+
+        const models = [cachedGeminiModel, 'gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-flash-latest'].filter(Boolean);
+        let lastErr = 'Bill scan failed';
+        const tried = new Set();
+        for (const model of models) {
+          if (tried.has(model)) continue;
+          tried.add(model);
+          const genCfg = { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: 220 };
+          if (/2\.5-flash/.test(model) && !/lite/.test(model)) genCfg.thinkingConfig = { thinkingBudget: 0 };
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: base64Img } }] }],
+                generationConfig: genCfg
+              })
+            }
+          );
+          const json = await res.json().catch(() => ({}));
+          if (res.ok && json.candidates && json.candidates[0]) {
+            const rawText = json.candidates[0].content.parts.map(p => p.text || '').join('').trim();
+            return JSON.parse(rawText.replace(/^```json\s*/i, '').replace(/```$/, '').trim());
+          }
+          lastErr = (json.error && json.error.message) ? json.error.message : `HTTP ${res.status}`;
+        }
+        throw new Error(lastErr);
+      }
+
+      async function handleBillUpload(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        e.target.value = '';
+        const statusEl = document.getElementById('billStatusText');
+        const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+        if (!apiKey) {
+          statusEl.textContent = 'Set your free Gemini API key in the Today tab first.';
+          return;
+        }
+        statusEl.textContent = 'Scanning bill with Gemini AI…';
+        try {
+          const { base64 } = await resizeImageToBase64(file);
+          const data = await callGeminiBillScanner(apiKey, base64);
+          if (data.date && /^\d{4}-\d{2}-\d{2}$/.test(data.date)) {
+            document.getElementById('expDate').value = data.date;
+          } else {
+            document.getElementById('expDate').value = activeDate;
+          }
+          document.getElementById('expNote').value = String(data.note || 'Grocery Bill').slice(0, 65);
+          const validSources = ['Blinkit', 'Amazon', 'Local Shop', 'Eating Out'];
+          document.getElementById('expSource').value = validSources.includes(data.source) ? data.source : 'Local Shop';
+          document.getElementById('expAmount').value = Math.max(0, Math.round(Number(data.amount) || 0));
+          statusEl.textContent = '✓ Bill scanned! Review/edit the fields below and click "+ Log Spend".';
+        } catch (err) {
+          statusEl.textContent = 'Bill scan error: ' + err.message;
+        }
+      }
+      document.getElementById('billCameraInput').addEventListener('change', handleBillUpload);
+      document.getElementById('billFileInput').addEventListener('change', handleBillUpload);
+
+      // ============================
+      // GYM TRACKER (Splits, Volume, PRs)
+      // ============================
+      const GYM_TEMPLATES = {
+        Push: [
+          { name: 'Incline Dumbbell Press', muscle: 'Chest', sets: 3, reps: 10, weight: 10 },
+          { name: 'Flat Barbell Bench Press', muscle: 'Chest', sets: 3, reps: 10, weight: 20 },
+          { name: 'Overhead Dumbbell Press', muscle: 'Shoulders', sets: 3, reps: 12, weight: 8 },
+          { name: 'Lateral Raises', muscle: 'Shoulders', sets: 3, reps: 15, weight: 5 },
+          { name: 'Tricep Rope Pushdown', muscle: 'Arms', sets: 3, reps: 12, weight: 15 }
+        ],
+        Pull: [
+          { name: 'Lat Pulldown', muscle: 'Back', sets: 3, reps: 12, weight: 30 },
+          { name: 'Seated Cable Row', muscle: 'Back', sets: 3, reps: 12, weight: 30 },
+          { name: 'Dumbbell Row', muscle: 'Back', sets: 3, reps: 10, weight: 12 },
+          { name: 'Face Pulls', muscle: 'Shoulders', sets: 3, reps: 15, weight: 15 },
+          { name: 'Dumbbell Bicep Curl', muscle: 'Arms', sets: 3, reps: 12, weight: 8 }
+        ],
+        Legs: [
+          { name: 'Barbell / Goblet Squat', muscle: 'Legs', sets: 3, reps: 10, weight: 20 },
+          { name: 'Leg Press', muscle: 'Legs', sets: 3, reps: 12, weight: 60 },
+          { name: 'Romanian Deadlift', muscle: 'Legs', sets: 3, reps: 10, weight: 20 },
+          { name: 'Leg Curl Machine', muscle: 'Legs', sets: 3, reps: 12, weight: 25 },
+          { name: 'Plank / Hanging Knee Raise', muscle: 'Core', sets: 3, reps: 15, weight: 0 }
+        ],
+        FullBody: [
+          { name: 'Barbell / Goblet Squat', muscle: 'Legs', sets: 3, reps: 10, weight: 20 },
+          { name: 'Incline Dumbbell Press', muscle: 'Chest', sets: 3, reps: 10, weight: 10 },
+          { name: 'Lat Pulldown', muscle: 'Back', sets: 3, reps: 12, weight: 30 },
+          { name: 'Overhead Dumbbell Press', muscle: 'Shoulders', sets: 3, reps: 12, weight: 8 },
+          { name: 'Incline Treadmill Walk (min)', muscle: 'Cardio', sets: 1, reps: 20, weight: 0 }
+        ],
+        Cardio: [
+          { name: 'Incline Treadmill Walk (min)', muscle: 'Cardio', sets: 1, reps: 30, weight: 0 },
+          { name: 'Cycling / Elliptical (min)', muscle: 'Cardio', sets: 1, reps: 20, weight: 0 },
+          { name: 'Plank / Hanging Knee Raise', muscle: 'Core', sets: 3, reps: 15, weight: 0 }
+        ]
+      };
+
+      document.querySelectorAll('.gym-split-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const split = btn.dataset.split;
+          document.querySelectorAll('.gym-split-btn').forEach(b => b.classList.toggle('btn-primary', b === btn));
+          const list = document.getElementById('gymTemplateList');
+          list.innerHTML = '';
+          (GYM_TEMPLATES[split] || []).forEach(ex => {
+            const row = document.createElement('button');
+            row.type = 'button';
+            row.className = 'preset-item';
+            row.innerHTML = `
+              <div style="min-width:0;">
+                <div class="bold" style="font-size:12.5px;">${escapeHtml(ex.name)}</div>
+                <div class="small muted"><span class="slot-tag">${ex.muscle}</span>${ex.sets} × ${ex.reps}${ex.weight ? ` @ ${ex.weight} kg` : ''}</div>
+              </div>
+              <span class="small" style="color:var(--primary); flex-shrink:0;">+ Log</span>
+            `;
+            row.addEventListener('click', () => {
+              const d = ensureDay(activeDate);
+              d.gym.push({ id: 'gx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: ex.name, muscle: ex.muscle, sets: ex.sets, reps: ex.reps, weight: ex.weight, note: '' });
+              d.workout = true;
+              saveState();
+              renderAll();
+            });
+            list.appendChild(row);
+          });
+        });
+      });
+
+      document.getElementById('gymLogForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('gymExName').value.trim();
+        const muscle = document.getElementById('gymMuscle').value;
+        const sets = parseInt(document.getElementById('gymSets').value, 10) || 1;
+        const reps = parseInt(document.getElementById('gymReps').value, 10) || 1;
+        const weight = parseFloat(document.getElementById('gymWeight').value) || 0;
+        const note = document.getElementById('gymNote').value.trim();
+        if (!name) return;
+        const d = ensureDay(activeDate);
+        d.gym.push({ id: 'gx_' + Date.now(), name, muscle, sets, reps, weight, note });
+        d.workout = true;
+        document.getElementById('gymExName').value = '';
+        document.getElementById('gymNote').value = '';
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('clearGymDayBtn').addEventListener('click', () => {
+        const d = ensureDay(activeDate);
+        d.gym = [];
+        saveState();
+        renderAll();
+      });
+
+      function renderGym() {
+        const d = ensureDay(activeDate);
+        const list = d.gym || [];
+        document.getElementById('gymDateLabel').textContent =
+          activeDate === getTodayStr() ? `Today (${formatShortDate(activeDate)})` : formatShortDate(activeDate);
+
+        const totalVol = list.reduce((s, x) => s + ((Number(x.sets) || 0) * (Number(x.reps) || 0) * (Number(x.weight) || 0)), 0);
+        const totalSets = list.reduce((s, x) => s + (Number(x.sets) || 0), 0);
+        const cardioMin = list.filter(x => x.muscle === 'Cardio').reduce((s, x) => s + ((Number(x.sets) || 1) * (Number(x.reps) || 0)), 0);
+        const estBurn = Math.round(totalSets * 14 + cardioMin * 6.5);
+
+        const curMonth = activeDate.slice(0, 7);
+        let gymMonthDays = 0;
+        const prs = {};
+        Object.entries(state.days || {}).forEach(([dt, dayObj]) => {
+          const gArr = Array.isArray(dayObj.gym) ? dayObj.gym : [];
+          if (dt.startsWith(curMonth) && (gArr.length > 0 || dayObj.workout)) gymMonthDays++;
+          gArr.forEach(ex => {
+            const key = (ex.name || '').trim();
+            if (!key) return;
+            const w = Number(ex.weight) || 0;
+            const vol = (Number(ex.sets) || 0) * (Number(ex.reps) || 0) * w;
+            if (!prs[key] || w > prs[key].weight || (w === prs[key].weight && vol > prs[key].vol)) {
+              prs[key] = { weight: w, reps: ex.reps, sets: ex.sets, muscle: ex.muscle, date: dt, vol };
+            }
+          });
+        });
+
+        document.getElementById('gymTodayVol').textContent = `${Math.round(totalVol).toLocaleString()} kg`;
+        document.getElementById('gymTodaySets').textContent = `${list.length} exercises · ${totalSets} sets`;
+        document.getElementById('gymMonthDays').textContent = gymMonthDays;
+        document.getElementById('gymPrCount').textContent = Object.keys(prs).length;
+        document.getElementById('gymEstBurn').textContent = `~${estBurn} kcal`;
+
+        const wrap = document.getElementById('gymTodayList');
+        wrap.innerHTML = '';
+        if (!list.length) {
+          wrap.innerHTML = '<div class="small muted" style="font-style:italic; padding:6px 2px;">No exercises logged for this date yet. Tap a split template on the left or add a set!</div>';
+        } else {
+          list.forEach(ex => {
+            const vol = Math.round((Number(ex.sets) || 0) * (Number(ex.reps) || 0) * (Number(ex.weight) || 0));
+            const row = document.createElement('div');
+            row.className = 'prep-row';
+            row.innerHTML = `
+              <div style="min-width:0; flex:1;">
+                <div class="bold" style="font-size:13px;">${escapeHtml(ex.name)}</div>
+                <div class="small muted tabular">
+                  <span class="slot-tag">${escapeHtml(ex.muscle)}</span>${ex.sets} × ${ex.reps}${ex.weight ? ` @ <strong>${ex.weight} kg</strong> (${vol.toLocaleString()} kg vol)` : ''}${ex.note ? ' · ' + escapeHtml(ex.note) : ''}
+                </div>
+              </div>
+              <button data-gdel="${ex.id}" class="btn-ghost" title="Remove" style="cursor:pointer;">✕</button>
+            `;
+            row.querySelector('[data-gdel]').addEventListener('click', () => {
+              d.gym = d.gym.filter(x => x.id !== ex.id);
+              saveState();
+              renderAll();
+            });
+            wrap.appendChild(row);
+          });
+        }
+
+        const prWrap = document.getElementById('gymPrList');
+        prWrap.innerHTML = '';
+        const prEntries = Object.entries(prs).sort((a, b) => b[1].weight - a[1].weight);
+        if (!prEntries.length) {
+          prWrap.innerHTML = '<div class="small muted">Log your first gym session tomorrow to start tracking PRs!</div>';
+        } else {
+          prEntries.slice(0, 12).forEach(([name, info]) => {
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:6px 10px; border-radius:8px; background:var(--bg); border:1px solid var(--border); font-size:12px;';
+            row.innerHTML = `
+              <span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><strong>${escapeHtml(name)}</strong> <span class="muted">(${escapeHtml(info.muscle)})</span></span>
+              <span class="tabular" style="flex-shrink:0; color:var(--warning);"><strong>${info.weight > 0 ? info.weight + ' kg' : info.reps + ' reps/min'}</strong> <span class="muted">· ${formatShortDate(info.date)}</span></span>
+            `;
+            prWrap.appendChild(row);
+          });
+        }
+      }
 
       renderAll();
       renderSyncUI();
