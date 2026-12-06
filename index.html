@@ -1531,123 +1531,175 @@
       </div>
     </section>
 
-    <!-- TAB 5: GYM TRACKER -->
+    <!-- TAB 5: GYM TRACKER (Cult.fit 6-Day Aesthetic Plan + Pro Gym Analytics) -->
     <section id="panel-gym" class="panel">
+      <!-- 4 Pro Gym Analytics KPIs -->
       <div class="kpi-grid" style="margin-bottom:16px;">
         <div class="card">
-          <div class="kpi-label">Today's Volume</div>
+          <div class="kpi-label">Calories Burned (Today)</div>
+          <div id="gymEstBurn" class="big-num tabular" style="color:var(--warning);">~0 kcal</div>
+          <div id="gymBurnSub" class="small muted tabular" style="margin-top:4px;">Strength + warmup + cardio</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Today's Volume &amp; Progress</div>
           <div id="gymTodayVol" class="big-num tabular" style="color:var(--primary);">0 kg</div>
           <div id="gymTodaySets" class="small muted tabular" style="margin-top:4px;">0 exercises · 0 sets</div>
         </div>
         <div class="card">
-          <div class="kpi-label">Gym Days (This Month)</div>
-          <div id="gymMonthDays" class="big-num tabular" style="color:var(--success);">0</div>
-          <div class="small muted" style="margin-top:4px;">Target: 3–5 sessions/week</div>
+          <div class="kpi-label">Gym Consistency</div>
+          <div id="gymMonthDays" class="big-num tabular" style="color:var(--success);">0 days</div>
+          <div id="gymWeekBurnSub" class="small muted tabular" style="margin-top:4px;">7d burn: ~0 kcal</div>
         </div>
         <div class="card">
           <div class="kpi-label">Personal Records</div>
-          <div id="gymPrCount" class="big-num tabular" style="color:var(--warning);">0</div>
-          <div class="small muted" style="margin-top:4px;">Exercises tracked</div>
-        </div>
-        <div class="card">
-          <div class="kpi-label">Est. Session Burn</div>
-          <div id="gymEstBurn" class="big-num tabular">~0 kcal</div>
-          <div class="small muted" style="margin-top:4px;">Strength + cardio estimate</div>
+          <div id="gymPrCount" class="big-num tabular">0 PRs</div>
+          <div class="small muted" style="margin-top:4px;">Heaviest lifts tracked</div>
         </div>
       </div>
 
-      <div class="two-col">
-        <!-- Left: Quick Templates & Log Form -->
-        <div class="stack">
-          <div class="card">
-            <div class="bold" style="margin-bottom:4px;">⚡ Quick Gym Split Templates</div>
-            <div class="small muted" style="margin-bottom:10px;">Tap a workout day to load beginner-friendly exercises</div>
-            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
-              <button type="button" data-split="Push" class="btn btn-sm gym-split-btn">Push (Chest/Shldr/Tri)</button>
-              <button type="button" data-split="Pull" class="btn btn-sm gym-split-btn">Pull (Back/Biceps)</button>
-              <button type="button" data-split="Legs" class="btn btn-sm gym-split-btn">Legs &amp; Core</button>
-              <button type="button" data-split="FullBody" class="btn btn-sm gym-split-btn">Full Body</button>
-              <button type="button" data-split="Cardio" class="btn btn-sm gym-split-btn">Cardio / Walk</button>
-            </div>
-            <div id="gymTemplateList" class="stack" style="gap:6px;"></div>
+      <!-- Day-of-Week Selector (Monday to Saturday) + Plan Header -->
+      <div class="card" style="margin-bottom:16px; border-color:var(--primary);">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+          <div>
+            <div class="bold" style="font-size:15px;">🏋️ Cult.fit 6-Day Aesthetic Plan (Intermediate)</div>
+            <div id="gymPlanFocus" class="small muted">Chest · 3D Shoulders · Biceps · Abs · V-Taper · Tap ✓ Done to log instantly</div>
           </div>
-
-          <div class="card">
-            <div class="bold" style="margin-bottom:10px;">Log Exercise Set</div>
-            <form id="gymLogForm" class="stack" style="gap:10px;">
-              <div style="display:grid; grid-template-columns:2fr 1fr; gap:8px;">
-                <input id="gymExName" list="gymExerciseSuggestions" type="text" required placeholder="Exercise (e.g. Bench Press)" />
-                <datalist id="gymExerciseSuggestions">
-                  <option value="Flat Barbell Bench Press"></option>
-                  <option value="Incline Dumbbell Press"></option>
-                  <option value="Chest Fly Machine"></option>
-                  <option value="Overhead Dumbbell Press"></option>
-                  <option value="Lateral Raises"></option>
-                  <option value="Tricep Rope Pushdown"></option>
-                  <option value="Lat Pulldown"></option>
-                  <option value="Seated Cable Row"></option>
-                  <option value="Dumbbell Row"></option>
-                  <option value="Face Pulls"></option>
-                  <option value="Dumbbell Bicep Curl"></option>
-                  <option value="Hammer Curl"></option>
-                  <option value="Barbell / Goblet Squat"></option>
-                  <option value="Leg Press"></option>
-                  <option value="Romanian Deadlift"></option>
-                  <option value="Leg Curl Machine"></option>
-                  <option value="Calf Raises"></option>
-                  <option value="Plank / Hanging Knee Raise"></option>
-                  <option value="Incline Treadmill Walk (min)"></option>
-                  <option value="Cycling / Elliptical (min)"></option>
-                </datalist>
-                <select id="gymMuscle">
-                  <option value="Chest">Chest</option>
-                  <option value="Back">Back</option>
-                  <option value="Legs">Legs</option>
-                  <option value="Shoulders">Shoulders</option>
-                  <option value="Arms">Arms</option>
-                  <option value="Core">Core</option>
-                  <option value="Cardio">Cardio</option>
-                </select>
-              </div>
-              <div class="form-grid-4">
-                <div>
-                  <label class="small muted">Sets</label>
-                  <input id="gymSets" type="number" min="1" value="3" required class="tabular" />
-                </div>
-                <div>
-                  <label class="small muted">Reps / Min</label>
-                  <input id="gymReps" type="number" min="1" value="12" required class="tabular" />
-                </div>
-                <div>
-                  <label class="small muted">Weight (kg)</label>
-                  <input id="gymWeight" type="number" min="0" step="0.5" value="0" class="tabular" />
-                </div>
-                <div>
-                  <label class="small muted">Note</label>
-                  <input id="gymNote" type="text" placeholder="e.g. PR!" />
-                </div>
-              </div>
-              <button type="submit" class="btn btn-primary">+ Log Exercise</button>
-            </form>
+          <div class="inline-row" style="flex-wrap:wrap;">
+            <select id="gymDaySelect" style="width:auto; font-size:12.5px; font-weight:600; padding:6px 10px;">
+              <option value="Monday">Monday — Chest + Side Delts + Abs</option>
+              <option value="Tuesday">Tuesday — Back Width + Heavy Biceps + Cardio</option>
+              <option value="Wednesday">Wednesday — Legs + Weighted Abs</option>
+              <option value="Thursday">Thursday — 3D Shoulders + Upper Chest + Triceps</option>
+              <option value="Friday">Friday — Back V-Taper + Biceps Peak + Abs</option>
+              <option value="Saturday">Saturday — Aesthetic Pump (Chest/Shldr/Bi) + HIIT</option>
+              <option value="Sunday">Sunday — Active Recovery (10k Steps + Mobility)</option>
+            </select>
+            <button id="gymLogAllBtn" type="button" class="btn btn-primary btn-sm">✓ Log All Remaining</button>
           </div>
         </div>
 
-        <!-- Right: Today's Gym Session + PR Board -->
+        <!-- Completion Progress Bar -->
+        <div style="margin-bottom:12px;">
+          <div class="bar-head">
+            <span class="small bold" id="gymPlanProgressLabel">0 / 7 exercises completed today</span>
+            <span class="small muted tabular" id="gymPlanPct">0%</span>
+          </div>
+          <div class="bar-track">
+            <div id="gymPlanBar" class="bar-fill" style="width:0%; background:var(--success);"></div>
+          </div>
+        </div>
+
+        <!-- Warm-up Checklist -->
+        <div style="padding:10px 12px; border-radius:10px; background:var(--bg); border:1px solid var(--border); margin-bottom:12px;">
+          <div class="small bold" style="margin-bottom:6px; color:var(--warning);">🔥 Warm-Up Routine (5–8 mins — tap to check off)</div>
+          <div id="gymWarmupList" class="stack" style="gap:5px;"></div>
+        </div>
+
+        <!-- Interactive Exercise Checklist (Editable Sets / Reps / Weight + 1-Click Done) -->
+        <div id="gymPlanExercises" class="stack" style="gap:8px;"></div>
+      </div>
+
+      <!-- Advanced Gym Analytics (14-Day Burn Chart + Muscle Volume Balance) -->
+      <div class="two-col-even" style="margin-bottom:16px;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div>
+              <div class="bold">🔥 14-Day Gym Calories Burned</div>
+              <div class="small muted">Estimated kcal burned per session (73 kg body weight)</div>
+            </div>
+            <span id="gym14dBurnPill" class="pill tabular"></span>
+          </div>
+          <div id="gymBurnChartWrap"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div>
+              <div class="bold">💪 Weekly Muscle Group Volume (Sets)</div>
+              <div class="small muted">Last 7 days sets per muscle — tracking your aesthetic priorities</div>
+            </div>
+            <span id="gym7dSetsPill" class="pill tabular"></span>
+          </div>
+          <div id="gymMuscleBars" class="stack" style="gap:7px;"></div>
+        </div>
+      </div>
+
+      <!-- Manual Custom Exercise Form + Today's Log + PR Board -->
+      <div class="two-col">
+        <div class="card">
+          <div class="bold" style="margin-bottom:10px;">➕ Add Extra / Custom Exercise Manually</div>
+          <form id="gymLogForm" class="stack" style="gap:10px;">
+            <div style="display:grid; grid-template-columns:2fr 1fr; gap:8px;">
+              <input id="gymExName" list="gymExerciseSuggestions" type="text" required placeholder="Exercise name (e.g. Cable Fly)" />
+              <datalist id="gymExerciseSuggestions">
+                <option value="Incline Dumbbell Press"></option>
+                <option value="Flat Barbell Bench Press"></option>
+                <option value="Pec Deck / Cable Chest Fly"></option>
+                <option value="Seated Dumbbell Overhead Press"></option>
+                <option value="Dumbbell Lateral Raises"></option>
+                <option value="Cable Lateral Raises"></option>
+                <option value="Rear Delt Pec Deck / Face Pulls"></option>
+                <option value="EZ-Bar / Barbell Bicep Curl"></option>
+                <option value="Incline Dumbbell Curl"></option>
+                <option value="Rope Hammer Curl"></option>
+                <option value="Preacher Curl Machine"></option>
+                <option value="Tricep Rope Pushdown"></option>
+                <option value="Wide-Grip Lat Pulldown"></option>
+                <option value="Seated Cable Row"></option>
+                <option value="Barbell / Smith Machine Squat"></option>
+                <option value="Leg Press"></option>
+                <option value="Hanging Leg Raises"></option>
+                <option value="Cable Crunch"></option>
+                <option value="Incline Treadmill Walk (min)"></option>
+              </datalist>
+              <select id="gymMuscle">
+                <option value="Chest">Chest</option>
+                <option value="Shoulders">Shoulders</option>
+                <option value="Biceps">Biceps</option>
+                <option value="Triceps">Triceps</option>
+                <option value="Abs">Abs</option>
+                <option value="Back">Back</option>
+                <option value="Legs">Legs</option>
+                <option value="Cardio">Cardio</option>
+              </select>
+            </div>
+            <div class="form-grid-4">
+              <div>
+                <label class="small muted">Sets</label>
+                <input id="gymSets" type="number" min="1" value="3" required class="tabular" />
+              </div>
+              <div>
+                <label class="small muted">Reps / Min</label>
+                <input id="gymReps" type="number" min="1" value="12" required class="tabular" />
+              </div>
+              <div>
+                <label class="small muted">Weight (kg)</label>
+                <input id="gymWeight" type="number" min="0" step="0.5" value="10" class="tabular" />
+              </div>
+              <div>
+                <label class="small muted">Note</label>
+                <input id="gymNote" type="text" placeholder="e.g. Drop set" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">+ Log Custom Exercise</button>
+          </form>
+        </div>
+
         <div class="stack">
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
               <div>
-                <div class="bold">Today's Workout — <span id="gymDateLabel" style="color:var(--primary);"></span></div>
-                <div class="small muted">Auto-checks your daily Workout habit when you log an exercise</div>
+                <div class="bold">Logged Today — <span id="gymDateLabel" style="color:var(--primary);"></span></div>
+                <div class="small muted">Tap ✕ to remove any exercise</div>
               </div>
-              <button id="clearGymDayBtn" type="button" class="btn-ghost small" style="cursor:pointer;">Clear</button>
+              <button id="clearGymDayBtn" type="button" class="btn-ghost small" style="cursor:pointer;">Clear day</button>
             </div>
-            <div id="gymTodayList" class="stack" style="gap:8px;"></div>
+            <div id="gymTodayList" class="stack" style="gap:6px;"></div>
           </div>
 
           <div class="card">
-            <div class="bold" style="margin-bottom:4px;">🏆 Personal Records (PRs) &amp; Muscle Balance</div>
-            <div class="small muted" style="margin-bottom:10px;">Heaviest weight logged per exercise across your entire cut</div>
+            <div class="bold" style="margin-bottom:4px;">🏆 Personal Records (PRs)</div>
+            <div class="small muted" style="margin-bottom:10px;">Heaviest weight logged per exercise across your cut</div>
             <div id="gymPrList" class="stack" style="gap:6px;"></div>
           </div>
         </div>
@@ -3651,71 +3703,179 @@ Return ONLY JSON with these exact keys:
       document.getElementById('billFileInput').addEventListener('change', handleBillUpload);
 
       // ============================
-      // GYM TRACKER (Splits, Volume, PRs)
+      // GYM TRACKER (Cult.fit 6-Day Aesthetic Plan + Pro Analytics)
       // ============================
-      const GYM_TEMPLATES = {
-        Push: [
-          { name: 'Incline Dumbbell Press', muscle: 'Chest', sets: 3, reps: 10, weight: 10 },
-          { name: 'Flat Barbell Bench Press', muscle: 'Chest', sets: 3, reps: 10, weight: 20 },
-          { name: 'Overhead Dumbbell Press', muscle: 'Shoulders', sets: 3, reps: 12, weight: 8 },
-          { name: 'Lateral Raises', muscle: 'Shoulders', sets: 3, reps: 15, weight: 5 },
-          { name: 'Tricep Rope Pushdown', muscle: 'Arms', sets: 3, reps: 12, weight: 15 }
-        ],
-        Pull: [
-          { name: 'Lat Pulldown', muscle: 'Back', sets: 3, reps: 12, weight: 30 },
-          { name: 'Seated Cable Row', muscle: 'Back', sets: 3, reps: 12, weight: 30 },
-          { name: 'Dumbbell Row', muscle: 'Back', sets: 3, reps: 10, weight: 12 },
-          { name: 'Face Pulls', muscle: 'Shoulders', sets: 3, reps: 15, weight: 15 },
-          { name: 'Dumbbell Bicep Curl', muscle: 'Arms', sets: 3, reps: 12, weight: 8 }
-        ],
-        Legs: [
-          { name: 'Barbell / Goblet Squat', muscle: 'Legs', sets: 3, reps: 10, weight: 20 },
-          { name: 'Leg Press', muscle: 'Legs', sets: 3, reps: 12, weight: 60 },
-          { name: 'Romanian Deadlift', muscle: 'Legs', sets: 3, reps: 10, weight: 20 },
-          { name: 'Leg Curl Machine', muscle: 'Legs', sets: 3, reps: 12, weight: 25 },
-          { name: 'Plank / Hanging Knee Raise', muscle: 'Core', sets: 3, reps: 15, weight: 0 }
-        ],
-        FullBody: [
-          { name: 'Barbell / Goblet Squat', muscle: 'Legs', sets: 3, reps: 10, weight: 20 },
-          { name: 'Incline Dumbbell Press', muscle: 'Chest', sets: 3, reps: 10, weight: 10 },
-          { name: 'Lat Pulldown', muscle: 'Back', sets: 3, reps: 12, weight: 30 },
-          { name: 'Overhead Dumbbell Press', muscle: 'Shoulders', sets: 3, reps: 12, weight: 8 },
-          { name: 'Incline Treadmill Walk (min)', muscle: 'Cardio', sets: 1, reps: 20, weight: 0 }
-        ],
-        Cardio: [
-          { name: 'Incline Treadmill Walk (min)', muscle: 'Cardio', sets: 1, reps: 30, weight: 0 },
-          { name: 'Cycling / Elliptical (min)', muscle: 'Cardio', sets: 1, reps: 20, weight: 0 },
-          { name: 'Plank / Hanging Knee Raise', muscle: 'Core', sets: 3, reps: 15, weight: 0 }
-        ]
+      const CULT_WEEKLY_PLAN = {
+        Monday: {
+          focus: 'Heavy Chest + Side Shoulders + Abs (Rest 60–90s)',
+          warmup: [
+            '5 min brisk incline treadmill walk (speed 5.0, incline 6%)',
+            '20 arm circles + 15 band pull-aparts + shoulder mobility',
+            '2 light ramp-up sets on Incline DB Press (50% weight × 12 reps)'
+          ],
+          exercises: [
+            { name: 'Incline Dumbbell Press', muscle: 'Chest', sets: 4, reps: 10, weight: 15, tip: 'Upper chest aesthetic shelf' },
+            { name: 'Flat Barbell Bench Press', muscle: 'Chest', sets: 4, reps: 8, weight: 40, tip: 'Controlled 2s lower' },
+            { name: 'Pec Deck / Cable Chest Fly', muscle: 'Chest', sets: 3, reps: 14, weight: 25, tip: 'Squeeze 1s at center' },
+            { name: 'Chest Dips (or Decline Press)', muscle: 'Chest', sets: 3, reps: 10, weight: 0, tip: 'Lean slightly forward' },
+            { name: 'Dumbbell Lateral Raises', muscle: 'Shoulders', sets: 4, reps: 15, weight: 7.5, tip: '3D shoulder width' },
+            { name: 'Hanging Leg Raises', muscle: 'Abs', sets: 3, reps: 15, weight: 0, tip: 'Lower abs · curl pelvis up' },
+            { name: 'Cable Rope Crunch', muscle: 'Abs', sets: 3, reps: 15, weight: 25, tip: 'Weighted upper abs' }
+          ]
+        },
+        Tuesday: {
+          focus: 'Back Width (V-Taper) + Heavy Biceps + Incline Cardio',
+          warmup: [
+            '5 min rowing machine or elliptical (moderate pace)',
+            '15 scapular pull-ups / dead hang + arm swings',
+            '2 light ramp-up sets on Wide-Grip Lat Pulldown'
+          ],
+          exercises: [
+            { name: 'Wide-Grip Lat Pulldown', muscle: 'Back', sets: 4, reps: 10, weight: 40, tip: 'Drive elbows down for V-taper' },
+            { name: 'Seated Cable Row', muscle: 'Back', sets: 4, reps: 12, weight: 40, tip: 'Squeeze shoulder blades' },
+            { name: 'Single-Arm Dumbbell Row', muscle: 'Back', sets: 3, reps: 10, weight: 17.5, tip: 'Full stretch at bottom' },
+            { name: 'EZ-Bar / Barbell Bicep Curl', muscle: 'Biceps', sets: 4, reps: 10, weight: 20, tip: 'Primary bicep mass builder' },
+            { name: 'Incline Dumbbell Curl', muscle: 'Biceps', sets: 3, reps: 12, weight: 10, tip: 'Long-head bicep stretch' },
+            { name: 'Cable Rope Hammer Curl', muscle: 'Biceps', sets: 3, reps: 12, weight: 20, tip: 'Arm thickness & forearms' },
+            { name: 'Incline Treadmill Walk (min)', muscle: 'Cardio', sets: 1, reps: 15, weight: 0, tip: '12% incline @ 4.5 km/h fat burn' }
+          ]
+        },
+        Wednesday: {
+          focus: 'Legs (High Calorie Burn) + Weighted Abs',
+          warmup: [
+            '5 min stationary cycling (light resistance)',
+            '15 bodyweight squats + leg swings + hip circles',
+            '2 light warm-up sets on Squat (bar only × 12)'
+          ],
+          exercises: [
+            { name: 'Barbell / Smith Machine Squat', muscle: 'Legs', sets: 4, reps: 10, weight: 50, tip: 'Full depth, brace core' },
+            { name: 'Leg Press', muscle: 'Legs', sets: 4, reps: 12, weight: 90, tip: 'Controlled eccentric' },
+            { name: 'Dumbbell Romanian Deadlift', muscle: 'Legs', sets: 3, reps: 10, weight: 15, tip: 'Hamstrings & glutes' },
+            { name: 'Seated / Lying Leg Curl', muscle: 'Legs', sets: 3, reps: 12, weight: 30, tip: 'Pause at contraction' },
+            { name: 'Standing Calf Raises', muscle: 'Legs', sets: 4, reps: 15, weight: 30, tip: 'Full stretch at bottom' },
+            { name: 'Decline Weighted Sit-Ups', muscle: 'Abs', sets: 3, reps: 15, weight: 5, tip: 'Hold 5kg plate on chest' },
+            { name: 'Plank Hold (sec)', muscle: 'Abs', sets: 3, reps: 60, weight: 0, tip: 'Tight core & glutes' }
+          ]
+        },
+        Thursday: {
+          focus: '3D Shoulders (Priority) + Upper Chest + Triceps',
+          warmup: [
+            '5 min elliptical or brisk treadmill walk',
+            'Rotator cuff external rotations + shoulder dislocations',
+            '2 light ramp-up sets on Seated DB Overhead Press'
+          ],
+          exercises: [
+            { name: 'Seated Dumbbell Overhead Press', muscle: 'Shoulders', sets: 4, reps: 10, weight: 12.5, tip: 'Front & side delt mass' },
+            { name: 'Cable Lateral Raises', muscle: 'Shoulders', sets: 4, reps: 15, weight: 7.5, tip: 'Constant tension for capped delts' },
+            { name: 'Rear Delt Pec Deck / Face Pulls', muscle: 'Shoulders', sets: 4, reps: 15, weight: 20, tip: '3D rear delt & posture' },
+            { name: 'Incline Smith Machine Press', muscle: 'Chest', sets: 3, reps: 10, weight: 30, tip: 'Upper chest fullness' },
+            { name: 'Low-to-High Cable Chest Fly', muscle: 'Chest', sets: 3, reps: 14, weight: 12.5, tip: 'Upper chest definition' },
+            { name: 'Overhead Cable Tricep Extension', muscle: 'Triceps', sets: 3, reps: 12, weight: 20, tip: 'Long head tricep stretch' },
+            { name: 'Tricep Rope Pushdown', muscle: 'Triceps', sets: 3, reps: 14, weight: 20, tip: 'Lock out at bottom' }
+          ]
+        },
+        Friday: {
+          focus: 'Back V-Taper + Biceps Peak + Abs',
+          warmup: [
+            '5 min rowing machine or brisk walk',
+            'Thoracic twists + 15 band pull-aparts + wrist mobility',
+            '2 light sets on Neutral-Grip Pulldown'
+          ],
+          exercises: [
+            { name: 'Assisted Pull-Ups / Neutral Pulldown', muscle: 'Back', sets: 4, reps: 10, weight: 35, tip: 'Lat width & taper' },
+            { name: 'Chest-Supported Machine / T-Bar Row', muscle: 'Back', sets: 4, reps: 12, weight: 35, tip: 'Mid-back thickness' },
+            { name: 'Straight-Arm Cable Pulldown', muscle: 'Back', sets: 3, reps: 14, weight: 20, tip: 'Pure lat isolation' },
+            { name: 'Preacher Curl Machine / EZ-Bar', muscle: 'Biceps', sets: 4, reps: 12, weight: 20, tip: 'Strict bicep peak' },
+            { name: 'Cable / Concentration Bicep Curl', muscle: 'Biceps', sets: 3, reps: 14, weight: 10, tip: 'Squeeze hard at top' },
+            { name: 'Hanging Knee / Leg Raises', muscle: 'Abs', sets: 3, reps: 15, weight: 0, tip: 'No swinging' },
+            { name: 'Weighted Russian Twists', muscle: 'Abs', sets: 3, reps: 20, weight: 5, tip: 'Obliques & athletic waist' }
+          ]
+        },
+        Saturday: {
+          focus: 'Aesthetic Pump (Chest + Shoulders + Biceps) + HIIT / Core',
+          warmup: [
+            '5 min cycling or brisk walk',
+            '15 push-ups + arm circles + light dumbbell curls',
+            'Dynamic chest & shoulder opener (2 mins)'
+          ],
+          exercises: [
+            { name: 'Flat Dumbbell Press', muscle: 'Chest', sets: 3, reps: 12, weight: 15, tip: 'Pump & symmetry' },
+            { name: 'High-to-Low Cable Crossovers', muscle: 'Chest', sets: 3, reps: 15, weight: 15, tip: 'Lower chest line' },
+            { name: 'Arnold Dumbbell Press', muscle: 'Shoulders', sets: 3, reps: 12, weight: 10, tip: 'All 3 delt heads' },
+            { name: 'Dumbbell Lateral Raises (Drop Set)', muscle: 'Shoulders', sets: 3, reps: 15, weight: 7.5, tip: 'Burnout set for width' },
+            { name: 'Alternating Dumbbell Bicep Curl', muscle: 'Biceps', sets: 3, reps: 12, weight: 10, tip: 'Supinate pinky up' },
+            { name: 'Cable Crunch + Bicycle Crunches', muscle: 'Abs', sets: 3, reps: 20, weight: 20, tip: 'Superset for sharp abs' },
+            { name: 'Incline Treadmill Walk / HIIT (min)', muscle: 'Cardio', sets: 1, reps: 20, weight: 0, tip: 'Extra fat-loss finisher' }
+          ]
+        },
+        Sunday: {
+          focus: 'Active Recovery — 10,000 Steps, Mobility & Meal Prep',
+          warmup: ['10 min full-body stretching & foam rolling'],
+          exercises: [
+            { name: 'Brisk Outdoor / Treadmill Walk (min)', muscle: 'Cardio', sets: 1, reps: 40, weight: 0, tip: 'Low-impact recovery & fat burn' },
+            { name: 'Plank Hold (sec)', muscle: 'Abs', sets: 3, reps: 60, weight: 0, tip: 'Optional light core work' }
+          ]
+        }
       };
 
-      document.querySelectorAll('.gym-split-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const split = btn.dataset.split;
-          document.querySelectorAll('.gym-split-btn').forEach(b => b.classList.toggle('btn-primary', b === btn));
-          const list = document.getElementById('gymTemplateList');
-          list.innerHTML = '';
-          (GYM_TEMPLATES[split] || []).forEach(ex => {
-            const row = document.createElement('button');
-            row.type = 'button';
-            row.className = 'preset-item';
-            row.innerHTML = `
-              <div style="min-width:0;">
-                <div class="bold" style="font-size:12.5px;">${escapeHtml(ex.name)}</div>
-                <div class="small muted"><span class="slot-tag">${ex.muscle}</span>${ex.sets} × ${ex.reps}${ex.weight ? ` @ ${ex.weight} kg` : ''}</div>
-              </div>
-              <span class="small" style="color:var(--primary); flex-shrink:0;">+ Log</span>
-            `;
-            row.addEventListener('click', () => {
-              const d = ensureDay(activeDate);
-              d.gym.push({ id: 'gx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: ex.name, muscle: ex.muscle, sets: ex.sets, reps: ex.reps, weight: ex.weight, note: '' });
-              d.workout = true;
-              saveState();
-              renderAll();
-            });
-            list.appendChild(row);
-          });
+      const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      let selectedGymDay = WEEKDAYS[new Date(activeDate + 'T12:00:00').getDay()] || 'Monday';
+      document.getElementById('gymDaySelect').value = selectedGymDay;
+
+      document.getElementById('gymDaySelect').addEventListener('change', (e) => {
+        selectedGymDay = e.target.value;
+        renderGym();
+      });
+
+      function calcGymSessionBurn(dayObj) {
+        const list = (dayObj && Array.isArray(dayObj.gym)) ? dayObj.gym : [];
+        const warmupDone = (dayObj && dayObj.gymWarmup) ? Object.values(dayObj.gymWarmup).filter(Boolean).length : 0;
+        let burn = warmupDone * 14;
+        list.forEach(ex => {
+          const sets = Number(ex.sets) || 1;
+          const reps = Number(ex.reps) || 1;
+          const wt = Number(ex.weight) || 0;
+          if (ex.muscle === 'Cardio') {
+            burn += sets * reps * 7.2; // ~7.2 kcal/min incline walk/HIIT at 73kg
+          } else if (ex.muscle === 'Legs' || ex.muscle === 'Back') {
+            burn += sets * (16 + Math.min(10, wt * 0.12));
+          } else if (ex.muscle === 'Chest' || ex.muscle === 'Shoulders') {
+            burn += sets * (14 + Math.min(8, wt * 0.1));
+          } else {
+            burn += sets * 11;
+          }
         });
+        return Math.round(burn);
+      }
+
+      document.getElementById('gymLogAllBtn').addEventListener('click', () => {
+        const plan = CULT_WEEKLY_PLAN[selectedGymDay];
+        if (!plan) return;
+        const d = ensureDay(activeDate);
+        const existingNames = new Set(d.gym.map(x => x.name.toLowerCase()));
+        let added = 0;
+        plan.exercises.forEach((ex, idx) => {
+          if (!existingNames.has(ex.name.toLowerCase())) {
+            const sInp = document.getElementById(`gp_s_${idx}`);
+            const rInp = document.getElementById(`gp_r_${idx}`);
+            const wInp = document.getElementById(`gp_w_${idx}`);
+            d.gym.push({
+              id: 'gx_' + Date.now() + '_' + idx,
+              name: ex.name,
+              muscle: ex.muscle,
+              sets: parseInt(sInp ? sInp.value : ex.sets, 10) || ex.sets,
+              reps: parseInt(rInp ? rInp.value : ex.reps, 10) || ex.reps,
+              weight: parseFloat(wInp ? wInp.value : ex.weight) || 0,
+              note: selectedGymDay
+            });
+            added++;
+          }
+        });
+        if (added > 0) {
+          d.workout = true;
+          saveState();
+          renderAll();
+        }
       });
 
       document.getElementById('gymLogForm').addEventListener('submit', (e) => {
@@ -3739,20 +3899,102 @@ Return ONLY JSON with these exact keys:
       document.getElementById('clearGymDayBtn').addEventListener('click', () => {
         const d = ensureDay(activeDate);
         d.gym = [];
+        d.gymWarmup = {};
         saveState();
         renderAll();
       });
 
       function renderGym() {
         const d = ensureDay(activeDate);
+        if (!d.gymWarmup) d.gymWarmup = {};
         const list = d.gym || [];
         document.getElementById('gymDateLabel').textContent =
           activeDate === getTodayStr() ? `Today (${formatShortDate(activeDate)})` : formatShortDate(activeDate);
 
+        // Render Selected Weekday Plan (Warm-up + 1-Click Editable Exercises)
+        const plan = CULT_WEEKLY_PLAN[selectedGymDay] || CULT_WEEKLY_PLAN.Monday;
+        document.getElementById('gymPlanFocus').textContent = `${selectedGymDay}: ${plan.focus}`;
+
+        const wuWrap = document.getElementById('gymWarmupList');
+        wuWrap.innerHTML = '';
+        plan.warmup.forEach((stepTxt, idx) => {
+          const key = `${selectedGymDay}_w_${idx}`;
+          const checked = Boolean(d.gymWarmup[key]);
+          const lbl = document.createElement('label');
+          lbl.className = 'small';
+          lbl.style.cssText = 'display:flex; align-items:center; gap:8px; cursor:pointer;';
+          lbl.innerHTML = `
+            <input type="checkbox" ${checked ? 'checked' : ''} style="width:auto; accent-color:var(--warning);" />
+            <span class="${checked ? 'done-text' : ''}">${escapeHtml(stepTxt)}</span>
+          `;
+          lbl.querySelector('input').addEventListener('change', (e) => {
+            d.gymWarmup[key] = e.target.checked;
+            saveState();
+            renderGym();
+          });
+          wuWrap.appendChild(lbl);
+        });
+
+        const exWrap = document.getElementById('gymPlanExercises');
+        exWrap.innerHTML = '';
+        let planDoneCount = 0;
+        plan.exercises.forEach((ex, idx) => {
+          const loggedEntry = list.find(x => x.name.toLowerCase() === ex.name.toLowerCase());
+          const isDone = Boolean(loggedEntry);
+          if (isDone) planDoneCount++;
+
+          const curSets = isDone ? loggedEntry.sets : ex.sets;
+          const curReps = isDone ? loggedEntry.reps : ex.reps;
+          const curWeight = isDone ? loggedEntry.weight : ex.weight;
+
+          const row = document.createElement('div');
+          row.style.cssText = `padding:10px 12px; border-radius:10px; background:var(--bg); border:1px solid ${isDone ? 'var(--success)' : 'var(--border)'}; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;`;
+          row.innerHTML = `
+            <div style="min-width:190px; flex:1;">
+              <div class="bold" style="font-size:13px; ${isDone ? 'color:var(--success);' : ''}">${idx + 1}. ${escapeHtml(ex.name)}</div>
+              <div class="small muted"><span class="slot-tag">${ex.muscle}</span>${escapeHtml(ex.tip)}</div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+              <label class="small muted" style="display:flex; align-items:center; gap:3px;">Sets
+                <input id="gp_s_${idx}" type="number" min="1" value="${curSets}" class="tabular" style="width:52px; padding:4px 6px; font-size:12px;" />
+              </label>
+              <label class="small muted" style="display:flex; align-items:center; gap:3px;">${ex.muscle === 'Cardio' ? 'Min' : 'Reps'}
+                <input id="gp_r_${idx}" type="number" min="1" value="${curReps}" class="tabular" style="width:56px; padding:4px 6px; font-size:12px;" />
+              </label>
+              <label class="small muted" style="display:flex; align-items:center; gap:3px;">kg
+                <input id="gp_w_${idx}" type="number" min="0" step="0.5" value="${curWeight}" class="tabular" style="width:62px; padding:4px 6px; font-size:12px;" />
+              </label>
+              <button type="button" class="btn btn-sm ${isDone ? '' : 'btn-primary'}" style="${isDone ? 'border-color:var(--success); color:var(--success);' : ''}">
+                ${isDone ? '✓ Done (Update)' : '✓ Done'}
+              </button>
+            </div>
+          `;
+          row.querySelector('button').addEventListener('click', () => {
+            const s = parseInt(document.getElementById(`gp_s_${idx}`).value, 10) || ex.sets;
+            const r = parseInt(document.getElementById(`gp_r_${idx}`).value, 10) || ex.reps;
+            const w = parseFloat(document.getElementById(`gp_w_${idx}`).value) || 0;
+            if (loggedEntry) {
+              loggedEntry.sets = s; loggedEntry.reps = r; loggedEntry.weight = w;
+            } else {
+              d.gym.push({ id: 'gx_' + Date.now() + '_' + idx, name: ex.name, muscle: ex.muscle, sets: s, reps: r, weight: w, note: selectedGymDay });
+            }
+            d.workout = true;
+            saveState();
+            renderAll();
+          });
+          exWrap.appendChild(row);
+        });
+
+        const totalPlan = plan.exercises.length || 1;
+        const pct = Math.round((planDoneCount / totalPlan) * 100);
+        document.getElementById('gymPlanProgressLabel').textContent = `${planDoneCount} / ${totalPlan} exercises completed today`;
+        document.getElementById('gymPlanPct').textContent = `${pct}%`;
+        document.getElementById('gymPlanBar').style.width = `${pct}%`;
+
+        // KPIs & PRs
         const totalVol = list.reduce((s, x) => s + ((Number(x.sets) || 0) * (Number(x.reps) || 0) * (Number(x.weight) || 0)), 0);
         const totalSets = list.reduce((s, x) => s + (Number(x.sets) || 0), 0);
-        const cardioMin = list.filter(x => x.muscle === 'Cardio').reduce((s, x) => s + ((Number(x.sets) || 1) * (Number(x.reps) || 0)), 0);
-        const estBurn = Math.round(totalSets * 14 + cardioMin * 6.5);
+        const estBurn = calcGymSessionBurn(d);
 
         const curMonth = activeDate.slice(0, 7);
         let gymMonthDays = 0;
@@ -3771,16 +4013,89 @@ Return ONLY JSON with these exact keys:
           });
         });
 
+        // 14-day Burn Chart + 7-day Muscle Volume
+        let burn7d = 0, burn14d = 0, sets7d = 0;
+        const muscleSets7d = {};
+        const burn14 = [];
+        for (let i = 13; i >= 0; i--) {
+          const dt = addDays(activeDate, -i);
+          const dObj = state.days[dt];
+          const b = calcGymSessionBurn(dObj);
+          burn14.push({ dt, b });
+          burn14d += b;
+          if (i < 7) {
+            burn7d += b;
+            ((dObj && dObj.gym) || []).forEach(ex => {
+              const m = ex.muscle || 'Other';
+              const s = Number(ex.sets) || 0;
+              muscleSets7d[m] = (muscleSets7d[m] || 0) + s;
+              sets7d += s;
+            });
+          }
+        }
+
+        document.getElementById('gymEstBurn').textContent = `~${estBurn} kcal`;
+        document.getElementById('gymBurnSub').textContent = `${totalSets} sets · ${(totalVol / 1000).toFixed(1)}t lifted`;
         document.getElementById('gymTodayVol').textContent = `${Math.round(totalVol).toLocaleString()} kg`;
         document.getElementById('gymTodaySets').textContent = `${list.length} exercises · ${totalSets} sets`;
-        document.getElementById('gymMonthDays').textContent = gymMonthDays;
-        document.getElementById('gymPrCount').textContent = Object.keys(prs).length;
-        document.getElementById('gymEstBurn').textContent = `~${estBurn} kcal`;
+        document.getElementById('gymMonthDays').textContent = `${gymMonthDays} days`;
+        document.getElementById('gymWeekBurnSub').textContent = `7d burn: ~${burn7d.toLocaleString()} kcal`;
+        document.getElementById('gymPrCount').textContent = `${Object.keys(prs).length} PRs`;
+        document.getElementById('gym14dBurnPill').textContent = `14d: ~${burn14d.toLocaleString()} kcal`;
+        document.getElementById('gym7dSetsPill').textContent = `${sets7d} sets (7d)`;
 
+        // Render 14d Burn SVG
+        const W = 440, H = 160, padL = 36, padR = 10, padT = 14, padB = 24;
+        const maxB = Math.max(400, ...burn14.map(x => x.b));
+        const stp = (W - padL - padR) / burn14.length;
+        const bw = Math.max(8, stp * 0.6);
+        const yFn = v => padT + ((maxB - v) / maxB) * (H - padT - padB);
+        let bBars = '';
+        burn14.forEach((x, i) => {
+          const cx = padL + stp * i + stp / 2;
+          const bx = cx - bw / 2;
+          const by = yFn(x.b);
+          const bh = Math.max(0, (H - padB) - by);
+          bBars += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="var(--warning)" opacity="0.9"><title>${x.dt}: ~${x.b} kcal burned</title></rect>`;
+          if (i === 0 || i === 6 || i === 13) {
+            bBars += `<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="var(--muted)" font-size="10">${formatShortDate(x.dt)}</text>`;
+          }
+        });
+        document.getElementById('gymBurnChartWrap').innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;">
+            <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--border)" stroke-width="1" />
+            <text x="${padL - 5}" y="${padT + 4}" text-anchor="end" fill="var(--muted)" font-size="9">${maxB}</text>
+            ${bBars}
+          </svg>
+        `;
+
+        // Render Weekly Muscle Volume Bars
+        const mWrap = document.getElementById('gymMuscleBars');
+        mWrap.innerHTML = '';
+        const mEntries = Object.entries(muscleSets7d).sort((a, b) => b[1] - a[1]);
+        if (!mEntries.length) {
+          mWrap.innerHTML = '<div class="small muted">Check off today\'s exercises above to see weekly sets per muscle group.</div>';
+        } else {
+          const maxSets = Math.max(12, ...mEntries.map(x => x[1]));
+          mEntries.forEach(([m, s]) => {
+            const pctM = Math.min(100, Math.round((s / maxSets) * 100));
+            const div = document.createElement('div');
+            div.innerHTML = `
+              <div class="bar-head">
+                <span class="bold">${escapeHtml(m)}</span>
+                <span class="tabular muted"><strong style="color:var(--text);">${s} sets</strong> / wk</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pctM}%; background:var(--primary);"></div></div>
+            `;
+            mWrap.appendChild(div);
+          });
+        }
+
+        // Logged Today List
         const wrap = document.getElementById('gymTodayList');
         wrap.innerHTML = '';
         if (!list.length) {
-          wrap.innerHTML = '<div class="small muted" style="font-style:italic; padding:6px 2px;">No exercises logged for this date yet. Tap a split template on the left or add a set!</div>';
+          wrap.innerHTML = '<div class="small muted" style="font-style:italic; padding:6px 2px;">No exercises logged yet today. Tap ✓ Done on your daily plan above!</div>';
         } else {
           list.forEach(ex => {
             const vol = Math.round((Number(ex.sets) || 0) * (Number(ex.reps) || 0) * (Number(ex.weight) || 0));
@@ -3790,7 +4105,7 @@ Return ONLY JSON with these exact keys:
               <div style="min-width:0; flex:1;">
                 <div class="bold" style="font-size:13px;">${escapeHtml(ex.name)}</div>
                 <div class="small muted tabular">
-                  <span class="slot-tag">${escapeHtml(ex.muscle)}</span>${ex.sets} × ${ex.reps}${ex.weight ? ` @ <strong>${ex.weight} kg</strong> (${vol.toLocaleString()} kg vol)` : ''}${ex.note ? ' · ' + escapeHtml(ex.note) : ''}
+                  <span class="slot-tag">${escapeHtml(ex.muscle)}</span>${ex.sets} × ${ex.reps}${ex.weight ? ` @ <strong>${ex.weight} kg</strong> (${vol.toLocaleString()} kg)` : ''}${ex.note ? ' · ' + escapeHtml(ex.note) : ''}
                 </div>
               </div>
               <button data-gdel="${ex.id}" class="btn-ghost" title="Remove" style="cursor:pointer;">✕</button>
@@ -3804,11 +4119,12 @@ Return ONLY JSON with these exact keys:
           });
         }
 
+        // PR Board
         const prWrap = document.getElementById('gymPrList');
         prWrap.innerHTML = '';
         const prEntries = Object.entries(prs).sort((a, b) => b[1].weight - a[1].weight);
         if (!prEntries.length) {
-          prWrap.innerHTML = '<div class="small muted">Log your first gym session tomorrow to start tracking PRs!</div>';
+          prWrap.innerHTML = '<div class="small muted">Complete your first session tomorrow to start tracking PRs!</div>';
         } else {
           prEntries.slice(0, 12).forEach(([name, info]) => {
             const row = document.createElement('div');
