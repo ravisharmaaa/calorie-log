@@ -745,11 +745,22 @@
         <div class="bar-track" style="margin-bottom:10px;">
           <div id="weightBar" class="bar-fill" style="width:0%; background:var(--success);"></div>
         </div>
-        <form id="quickWeightForm" class="inline-row">
-          <input id="quickWeightInput" type="number" step="0.1" min="35" max="220" placeholder="Log kg (e.g. 72.4)"
-            class="tabular" />
+        <form id="quickWeightForm" class="inline-row" style="margin-bottom:6px;">
+          <input id="quickWeightInput" type="text" placeholder="Type kg / lbs (e.g. 72.4 or 72kg 300g)"
+            class="tabular" style="font-size:12px;" />
           <button type="submit" class="btn btn-primary btn-sm" style="flex-shrink:0;">Save</button>
         </form>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <label class="btn btn-sm" style="flex:1; cursor:pointer; justify-content:center; font-size:11px; padding:4px 6px;">
+            📸 Scale Photo
+            <input id="weightCamInput" type="file" accept="image/*" capture="environment" style="display:none;" />
+          </label>
+          <label class="btn btn-sm" style="flex:1; cursor:pointer; justify-content:center; font-size:11px; padding:4px 6px;">
+            🖼 Upload Scale
+            <input id="weightFileInput" type="file" accept="image/*" style="display:none;" />
+          </label>
+        </div>
+        <div id="weightScanStatus" class="small muted" style="margin-top:4px; display:none;"></div>
       </div>
     </section>
 
@@ -865,8 +876,18 @@
                   <button id="aiQuickLogBtn" type="button" class="btn btn-primary btn-sm" style="flex-shrink:0;">✓ Save / Update</button>
                 </div>
                 <ul id="aiResItems" class="small muted" style="margin:0 0 8px; padding-left:16px;"></ul>
+
+                <!-- Refine & Re-Run AI with extra details on the SAME photo -->
+                <div style="border-top:1px solid var(--border); padding-top:8px; margin-bottom:8px;">
+                  <div class="small muted" style="margin-bottom:5px;">🔄 Missing details? Describe exact portions &amp; re-run AI on this photo:</div>
+                  <div class="inline-row">
+                    <input id="aiRefineInput" type="text" placeholder="e.g. 200g cooked rice, 1 tsp ghee, chicken breast only…" style="font-size:12px; padding:6px 8px;" />
+                    <button id="aiRefineBtn" type="button" class="btn btn-primary btn-sm" style="flex-shrink:0;">🔄 Re-Run AI</button>
+                  </div>
+                </div>
+
                 <div style="border-top:1px solid var(--border); padding-top:8px;">
-                  <div class="small muted" style="margin-bottom:6px;">✏️ Manual override — edit anything Gemini estimated:</div>
+                  <div class="small muted" style="margin-bottom:6px;">✏️ Manual override — edit any number directly:</div>
                   <input id="aiEditName" type="text" placeholder="Meal name" style="font-size:12px; padding:6px 8px; margin-bottom:6px;" />
                   <div class="form-grid-4">
                     <div>
@@ -1017,12 +1038,82 @@
             <button type="button" data-range="lastMonth" class="btn btn-sm range-btn">Last Month</button>
           </div>
         </div>
-        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
-          <span class="small muted">Custom Date Range:</span>
-          <input id="anFromDate" type="date" style="width:auto; font-size:12px; padding:5px 8px;" />
-          <span class="small muted">to</span>
-          <input id="anToDate" type="date" style="width:auto; font-size:12px; padding:5px 8px;" />
-          <button id="anApplyCustomBtn" type="button" class="btn btn-sm btn-primary">Apply</button>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <span class="small muted">Custom Date Range:</span>
+            <input id="anFromDate" type="date" style="width:auto; font-size:12px; padding:5px 8px;" />
+            <span class="small muted">to</span>
+            <input id="anToDate" type="date" style="width:auto; font-size:12px; padding:5px 8px;" />
+            <button id="anApplyCustomBtn" type="button" class="btn btn-sm btn-primary">Apply</button>
+          </div>
+          <div class="inline-row">
+            <button id="anCopyReportBtn" type="button" class="btn btn-sm">📋 Copy Report</button>
+            <button id="anExportCsvBtn" type="button" class="btn btn-sm">⬇ Export CSV</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Deep Executive Report (Gemini Powered) -->
+      <div class="card" style="margin-bottom:16px; border-color:var(--primary);">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <div class="bold" style="font-size:15px;">🤖 AI Deep Executive Coach Report</div>
+            <div class="small muted">Analyzes your calories, protein, gym volume, steps, water, weight &amp; spend for this exact date range</div>
+          </div>
+          <button id="anAiReportBtn" type="button" class="btn btn-primary btn-sm">✨ Generate AI Deep Report</button>
+        </div>
+        <div id="anAiStatus" class="small muted" style="margin-top:6px;"></div>
+        <div id="anAiReportOutput" style="display:none; margin-top:12px; padding-top:12px; border-top:1px solid var(--border);"></div>
+      </div>
+
+      <!-- Period-over-Period Comparison Strip -->
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <div>
+            <div class="bold">📊 Period-over-Period Comparison</div>
+            <div id="popSubtitle" class="small muted">Selected period vs. previous equivalent period</div>
+          </div>
+          <span id="popBadge" class="pill tabular">vs Prior Period</span>
+        </div>
+        <div id="popGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:10px;"></div>
+      </div>
+
+      <!-- Net Energy Balance & Theoretical vs Actual Fat Loss -->
+      <div class="card" style="margin-bottom:16px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+          <div>
+            <div class="bold">⚡ True Net Energy Balance (Intake vs. Total Burn)</div>
+            <div class="small muted">Burn = BMR (~1,630) + Steps NEAT (~0.04 kcal/step) + Gym Session Burn · Cumulative fat loss equation</div>
+          </div>
+          <span id="energyFatBadge" class="pill tabular" style="color:var(--success);"></span>
+        </div>
+        <div id="energySummaryRow" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin-bottom:12px;"></div>
+        <div id="energyChartWrap"></div>
+      </div>
+
+      <!-- Weekday vs Weekend Diagnostic + Goal-Hit Rate Scorecard -->
+      <div class="two-col-even" style="margin-bottom:16px;">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div>
+              <div class="bold">🗓 Weekday vs. Weekend Diagnostic</div>
+              <div class="small muted">Spot which days of the week derail your cut</div>
+            </div>
+            <span id="wkndDeltaPill" class="pill tabular"></span>
+          </div>
+          <div id="dowBreakdownWrap" class="stack" style="gap:6px;"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div>
+              <div class="bold">🎯 Goal-Hit Rate Scorecard</div>
+              <div class="small muted">Consistency across all 5 cut pillars in this period</div>
+            </div>
+            <span id="bestDayPill" class="pill tabular" style="color:var(--success);"></span>
+          </div>
+          <div id="hitRateWrap" class="stack" style="gap:9px; margin-bottom:10px;"></div>
+          <div id="bestWorstCallout" class="small muted" style="padding:8px 10px; border-radius:8px; background:var(--bg); border:1px solid var(--border);"></div>
         </div>
       </div>
 
@@ -2846,7 +2937,212 @@
           </div>
         `;
 
-        // 7b. Water Intake & Exact Steps SVG Charts + Day-Wise Breakdown Table
+        // 7b. Executive Deep Analytics (Period-over-Period, True Energy Balance, Mon-Sun Diagnostic, Goal Hit-Rate)
+        const prevDates = [];
+        for (let i = dates.length; i >= 1; i--) {
+          prevDates.push(addDays(startStr, -i));
+        }
+        const prevDays = prevDates.map(dt => computeDayStats(dt));
+        const avgOf = (arr, fn) => {
+          const valid = arr.map(fn).filter(v => v > 0);
+          return valid.length ? valid.reduce((s, v) => s + v, 0) / valid.length : 0;
+        };
+        const sumOf = (arr, fn) => arr.reduce((s, d) => s + fn(d), 0);
+        const allTxnsForAn = getAllUnifiedTransactions();
+        const spendIn = (ds) => {
+          const set = new Set(ds);
+          return allTxnsForAn.filter(t => t.type === 'Expense' && set.has(t.date)).reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        };
+        const gymBurnFor = (dt) => calcGymSessionBurn(state.days[dt]);
+
+        const curGymBurn = sumOf(dates, gymBurnFor);
+        const prevGymBurn = sumOf(prevDates, gymBurnFor);
+        const curSpend = spendIn(dates);
+        const prevSpend = spendIn(prevDates);
+        const prevAvgCal = Math.round(avgOf(prevDays, d => d.cal));
+        const prevAvgP = Math.round(avgOf(prevDays, d => d.p));
+        const prevAvgSteps = Math.round(avgOf(prevDays, d => d.steps));
+        const prevAvgWater = avgOf(prevDays, d => d.waterMl) / 1000;
+
+        document.getElementById('popSubtitle').textContent = `${formatShortDate(startStr)}–${formatShortDate(endStr)} vs prior ${dates.length}d (${formatShortDate(prevDates[0])}–${formatShortDate(prevDates[prevDates.length - 1])})`;
+        const popMetrics = [
+          { label: 'Avg Calories', cur: `${avgCal.toLocaleString()} kcal`, diff: avgCal - prevAvgCal, unit: 'kcal', lowerBetter: true, hasPrev: prevAvgCal > 0 },
+          { label: 'Avg Protein', cur: `${avgP} g/d`, diff: avgP - prevAvgP, unit: 'g', lowerBetter: false, hasPrev: prevAvgP > 0 },
+          { label: 'Avg Steps', cur: avgSteps.toLocaleString(), diff: avgSteps - prevAvgSteps, unit: '', lowerBetter: false, hasPrev: prevAvgSteps > 0 },
+          { label: 'Avg Water', cur: `${avgWaterL.toFixed(2)} L`, diff: +(avgWaterL - prevAvgWater).toFixed(2), unit: 'L', lowerBetter: false, hasPrev: prevAvgWater > 0 },
+          { label: 'Gym Burn', cur: `${curGymBurn.toLocaleString()} kcal`, diff: curGymBurn - prevGymBurn, unit: 'kcal', lowerBetter: false, hasPrev: prevGymBurn > 0 },
+          { label: 'Total Spend', cur: `₹${curSpend.toLocaleString('en-IN')}`, diff: curSpend - prevSpend, unit: '₹', lowerBetter: true, hasPrev: prevSpend > 0 }
+        ];
+        const popGrid = document.getElementById('popGrid');
+        popGrid.innerHTML = '';
+        popMetrics.forEach(m => {
+          const good = m.lowerBetter ? m.diff <= 0 : m.diff >= 0;
+          const arrow = m.diff > 0 ? '↑' : (m.diff < 0 ? '↓' : '→');
+          const diffTxt = !m.hasPrev ? 'No prior data' : `${arrow} ${m.unit === '₹' ? '₹' : ''}${Math.abs(m.diff).toLocaleString('en-IN')}${m.unit && m.unit !== '₹' ? ' ' + m.unit : ''}`;
+          const col = !m.hasPrev ? 'var(--muted)' : (good ? 'var(--success)' : 'var(--danger)');
+          const box = document.createElement('div');
+          box.style.cssText = 'padding:10px; border-radius:9px; background:var(--bg); border:1px solid var(--border);';
+          box.innerHTML = `
+            <div class="small muted">${m.label}</div>
+            <div class="bold tabular" style="font-size:15px; margin:2px 0;">${m.cur}</div>
+            <div class="small tabular" style="color:${col};">${diffTxt}</div>
+          `;
+          popGrid.appendChild(box);
+        });
+
+        // True Net Energy Balance (BMR 1630 + NEAT 0.04/step + Gym Burn vs Intake)
+        const BMR_BASE = 1630;
+        let cumIntake = 0, cumBurn = 0, cumDeficit = 0, activeCalDays = 0;
+        const energySeries = rangeDays.map(d => {
+          const gBurn = gymBurnFor(d.date);
+          const neat = Math.round((d.steps > 0 ? d.steps : 4500) * 0.042);
+          const totalBurn = Math.round(BMR_BASE * 1.15 + neat + gBurn);
+          if (d.cal > 0) {
+            cumIntake += d.cal;
+            cumBurn += totalBurn;
+            cumDeficit += (totalBurn - d.cal);
+            activeCalDays++;
+          }
+          return { date: d.date, intake: d.cal, burn: totalBurn, net: d.cal > 0 ? (totalBurn - d.cal) : 0 };
+        });
+        const theoFatKg = cumDeficit / 7700;
+        const wInRange = sortedW.filter(w => w.date >= startStr && w.date <= endStr);
+        const actualScaleDelta = wInRange.length >= 2 ? (wInRange[wInRange.length - 1].kg - wInRange[0].kg) : null;
+        document.getElementById('energyFatBadge').textContent = `Est. Fat Burned: ${theoFatKg >= 0 ? '-' : '+'}${Math.abs(theoFatKg).toFixed(2)} kg`;
+        document.getElementById('energySummaryRow').innerHTML = `
+          <div style="padding:9px 10px; border-radius:8px; background:var(--bg); border:1px solid var(--border);">
+            <div class="small muted">Avg Total Burn</div>
+            <div class="bold tabular">${activeCalDays ? Math.round(cumBurn / activeCalDays).toLocaleString() : Math.round(BMR_BASE * 1.15 + 350).toLocaleString()} kcal/d</div>
+          </div>
+          <div style="padding:9px 10px; border-radius:8px; background:var(--bg); border:1px solid var(--border);">
+            <div class="small muted">Cumulative Net Deficit</div>
+            <div class="bold tabular" style="color:${cumDeficit >= 0 ? 'var(--success)' : 'var(--danger)'};">${cumDeficit >= 0 ? '-' : '+'}${Math.abs(Math.round(cumDeficit)).toLocaleString()} kcal</div>
+          </div>
+          <div style="padding:9px 10px; border-radius:8px; background:var(--bg); border:1px solid var(--border);">
+            <div class="small muted">Theoretical Fat Loss</div>
+            <div class="bold tabular" style="color:var(--primary);">${theoFatKg.toFixed(2)} kg</div>
+          </div>
+          <div style="padding:9px 10px; border-radius:8px; background:var(--bg); border:1px solid var(--border);">
+            <div class="small muted">Actual Scale Change</div>
+            <div class="bold tabular">${actualScaleDelta !== null ? `${actualScaleDelta > 0 ? '+' : ''}${actualScaleDelta.toFixed(1)} kg` : 'Need 2+ weigh-ins'}</div>
+          </div>
+        `;
+
+        // Dual-Line SVG (Intake vs Burn)
+        const eSlice = energySeries.slice(-31);
+        const eW = 640, eH = 155, ePadL = 42, ePadR = 14, ePadT = 14, ePadB = 24;
+        const maxE = Math.max(2800, ...eSlice.map(x => Math.max(x.burn, x.intake)));
+        const eX = (i) => eSlice.length <= 1 ? ePadL + (eW - ePadL - ePadR) / 2 : ePadL + (i / (eSlice.length - 1)) * (eW - ePadL - ePadR);
+        const eY = (v) => ePadT + ((maxE - v) / maxE) * (eH - ePadT - ePadB);
+        let burnPts = '', inPts = '', eDots = '', eLbls = '';
+        eSlice.forEach((pt, i) => {
+          const x = eX(i);
+          burnPts += `${x.toFixed(1)},${eY(pt.burn).toFixed(1)} `;
+          if (pt.intake > 0) {
+            inPts += `${x.toFixed(1)},${eY(pt.intake).toFixed(1)} `;
+            eDots += `<circle cx="${x.toFixed(1)}" cy="${eY(pt.intake).toFixed(1)}" r="3" fill="var(--primary)"><title>${pt.date}: Intake ${pt.intake} vs Burn ${pt.burn} (Net ${pt.net >= 0 ? '-' : '+'}${Math.abs(pt.net)} kcal)</title></circle>`;
+          }
+          if (eSlice.length <= 10 || i === 0 || i === eSlice.length - 1 || i % Math.ceil(eSlice.length / 6) === 0) {
+            eLbls += `<text x="${x.toFixed(1)}" y="${eH - 6}" text-anchor="middle" fill="var(--muted)" font-size="10">${formatShortDate(pt.date)}</text>`;
+          }
+        });
+        document.getElementById('energyChartWrap').innerHTML = `
+          <svg viewBox="0 0 ${eW} ${eH}" style="width:100%; height:auto; display:block;">
+            <line x1="${ePadL}" y1="${eH - ePadB}" x2="${eW - ePadR}" y2="${eH - ePadB}" stroke="var(--border)" stroke-width="1" />
+            <text x="${ePadL - 5}" y="${ePadT + 4}" text-anchor="end" fill="var(--muted)" font-size="9">${maxE}</text>
+            <polyline fill="none" stroke="var(--warning)" stroke-width="2" stroke-dasharray="5 3" points="${burnPts.trim()}" />
+            ${inPts.trim().includes(' ') ? `<polyline fill="none" stroke="var(--primary)" stroke-width="2.4" points="${inPts.trim()}" />` : ''}
+            ${eDots}${eLbls}
+          </svg>
+          <div class="small muted" style="margin-top:4px; display:flex; gap:14px;">
+            <span><strong style="color:var(--warning);">---</strong> Total Burn (BMR + Steps + Gym)</span>
+            <span><strong style="color:var(--primary);">━━</strong> Calorie Intake</span>
+          </div>
+        `;
+
+        // Weekday vs Weekend Diagnostic
+        const dowNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const dowBuckets = Array.from({ length: 7 }, () => ({ cals: [], prots: [], scores: [] }));
+        rangeDays.forEach(d => {
+          const idx = new Date(d.date + 'T12:00:00').getDay();
+          if (d.cal > 0) { dowBuckets[idx].cals.push(d.cal); dowBuckets[idx].prots.push(d.p); }
+          if (d.logged) dowBuckets[idx].scores.push(d.score);
+        });
+        const wkdayCals = [1, 2, 3, 4, 5].flatMap(i => dowBuckets[i].cals);
+        const wkndCals = [0, 6].flatMap(i => dowBuckets[i].cals);
+        const avgWkday = wkdayCals.length ? Math.round(wkdayCals.reduce((a, b) => a + b, 0) / wkdayCals.length) : 0;
+        const avgWknd = wkndCals.length ? Math.round(wkndCals.reduce((a, b) => a + b, 0) / wkndCals.length) : 0;
+        const wkDiff = avgWknd - avgWkday;
+        document.getElementById('wkndDeltaPill').textContent = (avgWkday && avgWknd)
+          ? `Wknd ${wkDiff >= 0 ? '+' : ''}${wkDiff} kcal vs Wkday`
+          : 'Log weekdays & weekends';
+
+        const dowWrap = document.getElementById('dowBreakdownWrap');
+        dowWrap.innerHTML = '';
+        [1, 2, 3, 4, 5, 6, 0].forEach(idx => {
+          const b = dowBuckets[idx];
+          const cAvg = b.cals.length ? Math.round(b.cals.reduce((a, x) => a + x, 0) / b.cals.length) : 0;
+          const pAvg = b.prots.length ? Math.round(b.prots.reduce((a, x) => a + x, 0) / b.prots.length) : 0;
+          const pct = cAvg > 0 ? Math.min(100, Math.round((cAvg / (g.cal * 1.2)) * 100)) : 0;
+          const isOver = cAvg > g.cal;
+          const row = document.createElement('div');
+          row.innerHTML = `
+            <div class="bar-head">
+              <span class="bold">${dowNames[idx]}${idx === 0 || idx === 6 ? ' <span class="muted small">(Wknd)</span>' : ''}</span>
+              <span class="tabular small muted">${cAvg ? `<strong style="color:${isOver ? 'var(--danger)' : 'var(--text)'};">${cAvg} kcal</strong> · ${pAvg}g P` : 'No data'}</span>
+            </div>
+            <div class="bar-track" style="height:6px;"><div class="bar-fill" style="width:${pct}%; background:${isOver ? 'var(--danger)' : 'var(--primary)'};"></div></div>
+          `;
+          dowWrap.appendChild(row);
+        });
+
+        // Goal-Hit Rate Scorecard
+        const nLogged = Math.max(1, mealDays.length);
+        const calHitPct = mealDays.length ? Math.round((mealDays.filter(d => d.cal <= g.cal).length / nLogged) * 100) : 0;
+        const waterHitPct = waterDays.length ? Math.round((waterDays.filter(d => d.waterMl >= g.waterMl * 0.9).length / waterDays.length) * 100) : 0;
+        const stepsHitPct = stepDays.length ? Math.round((stepDays.filter(d => d.steps >= g.steps * 0.9).length / stepDays.length) * 100) : 0;
+        const expectedWorkouts = Math.max(1, Math.round((dates.length / 7) * 5));
+        const gymHitPct = Math.min(100, Math.round((workouts / expectedWorkouts) * 100));
+
+        const pillars = [
+          { name: 'Calorie Deficit (≤ ' + g.cal + ' kcal)', pct: calHitPct, col: 'var(--primary)' },
+          { name: 'Protein Target (≥ 85% of ' + g.p + 'g)', pct: pHitPct, col: 'var(--c-protein)' },
+          { name: 'Hydration (≥ 90% of ' + (g.waterMl / 1000).toFixed(1) + 'L)', pct: waterHitPct, col: 'var(--c-water)' },
+          { name: 'Daily Steps (≥ 90% of ' + (g.steps / 1000) + 'k)', pct: stepsHitPct, col: 'var(--c-steps)' },
+          { name: `Gym Sessions (${workouts} / ~${expectedWorkouts} target)`, pct: gymHitPct, col: 'var(--warning)' }
+        ];
+        const hrWrap = document.getElementById('hitRateWrap');
+        hrWrap.innerHTML = '';
+        pillars.forEach(p => {
+          const div = document.createElement('div');
+          div.innerHTML = `
+            <div class="bar-head">
+              <span class="small bold">${p.name}</span>
+              <span class="small tabular bold">${p.pct}%</span>
+            </div>
+            <div class="bar-track" style="height:7px;"><div class="bar-fill" style="width:${p.pct}%; background:${p.col};"></div></div>
+          `;
+          hrWrap.appendChild(div);
+        });
+
+        const sortedByScore = scoredDays.slice().sort((a, b) => b.score - a.score);
+        const bestDay = sortedByScore[0];
+        const worstDay = sortedByScore.length > 1 ? sortedByScore[sortedByScore.length - 1] : null;
+        document.getElementById('bestDayPill').textContent = bestDay ? `Best: ${bestDay.score}/100` : 'No logs yet';
+        document.getElementById('bestWorstCallout').innerHTML = bestDay
+          ? `🏆 <strong>Best Day:</strong> ${formatShortDate(bestDay.date)} (${bestDay.cal} kcal · ${Math.round(bestDay.p)}g P · Score ${bestDay.score})`
+            + (worstDay ? `<br/>⚠️ <strong>Leak Day:</strong> ${formatShortDate(worstDay.date)} (${worstDay.cal} kcal · ${Math.round(worstDay.p)}g P · Score ${worstDay.score})` : '')
+          : 'Log meals, steps & gym sessions to unlock Best Day & Leak Day diagnostics.';
+
+        // Cache latest analytics snapshot for AI Report / Copy / CSV
+        window._lastAnalyticsSnapshot = {
+          startStr, endStr, daysCount: dates.length, avgCal, avgP, avgC, avgF, pHitPct, calHitPct,
+          waterHitPct, stepsHitPct, avgWaterL: +avgWaterL.toFixed(2), avgSteps, totalSteps,
+          workouts, curGymBurn, curSpend, cumDeficit: Math.round(cumDeficit), theoFatKg: +theoFatKg.toFixed(2),
+          actualScaleDelta, latestW, goalW: g.goalWeight, avgWkday, avgWknd, avgScore, rangeDays
+        };
+
+        // 7c. Water Intake & Exact Steps SVG Charts + Day-Wise Breakdown Table
         const wsDays = rangeDays.slice(-31);
         const wsStep = (W - padL - padR) / Math.max(1, wsDays.length);
         const wsBarW = Math.max(4, Math.min(28, wsStep * 0.6));
@@ -3175,15 +3471,37 @@
       });
       document.getElementById('workoutToggle').addEventListener('change', (e) => { const d = ensureDay(activeDate); d.workout = e.target.checked; saveState(); });
 
+      function parseSmartWeightKg(raw) {
+        const s = String(raw || '').trim().toLowerCase();
+        if (!s) return NaN;
+        // Handle "72 kg 400 g" or "72kg 350gm"
+        const kgGm = s.match(/(\d+(?:\.\d+)?)\s*kg\s*(\d+)\s*g/);
+        if (kgGm) return parseFloat(kgGm[1]) + parseInt(kgGm[2], 10) / 1000;
+        // Handle pounds "158 lbs" or "158 lb"
+        const lbs = s.match(/(\d+(?:\.\d+)?)\s*(?:lbs?|pounds?)/);
+        if (lbs) return +(parseFloat(lbs[1]) * 0.453592).toFixed(1);
+        // Plain number (or number inside sentence like "today 72.3 kg")
+        const num = s.match(/(\d+(?:\.\d+)?)/);
+        return num ? parseFloat(num[1]) : NaN;
+      }
+
       document.getElementById('quickWeightForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const inp = document.getElementById('quickWeightInput');
-        const val = parseFloat(inp.value);
-        if (isNaN(val) || val < 30 || val > 250) return;
+        const statusEl = document.getElementById('weightScanStatus');
+        const val = parseSmartWeightKg(inp.value);
+        if (isNaN(val) || val < 30 || val > 250) {
+          statusEl.style.display = 'block';
+          statusEl.textContent = 'Enter a valid weight (e.g. 72.4, 72 kg 400g, or 160 lbs).';
+          return;
+        }
+        const rounded = Math.round(val * 10) / 10;
         const existing = state.weights.find(w => w.date === activeDate);
-        if (existing) existing.kg = val;
-        else state.weights.push({ date: activeDate, kg: val });
+        if (existing) existing.kg = rounded;
+        else state.weights.push({ date: activeDate, kg: rounded });
         inp.value = '';
+        statusEl.style.display = 'block';
+        statusEl.textContent = `✓ Saved ${rounded.toFixed(1)} kg for ${formatShortDate(activeDate)}.`;
         saveState();
         renderAll();
       });
@@ -4591,6 +4909,220 @@ Return ONLY a JSON object with a single key "transactions" containing an array o
           ledger.appendChild(row);
         });
       }
+
+      // ============================
+      // WEIGHT SCALE PHOTO SCANNER + FOOD AI REFINE RE-RUN
+      // ============================
+      document.getElementById('aiRefineBtn').addEventListener('click', () => {
+        const extra = (document.getElementById('aiRefineInput').value || '').trim();
+        if (!extra) {
+          document.getElementById('aiStatusText').textContent = 'Type the extra details first, then click Re-Run AI.';
+          return;
+        }
+        document.getElementById('aiHintInput').value = extra;
+        document.getElementById('aiAnalyzeBtn').click();
+      });
+
+      async function callGeminiScaleReader(apiKey, base64Img) {
+        const prompt = `Read the body weight number shown on this weighing scale photo (digital or analog).
+If the display is in pounds (lb/lbs), convert it to kilograms (kg).
+Return ONLY a JSON object with keys: "kg" (number rounded to 1 decimal, e.g. 72.4) and "unit_detected" ("kg" or "lb").`;
+        const models = [cachedGeminiModel, 'gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-flash-latest'].filter(Boolean);
+        let lastErr = 'Scale read failed';
+        const tried = new Set();
+        for (const model of models) {
+          if (tried.has(model)) continue;
+          tried.add(model);
+          const genCfg = { responseMimeType: 'application/json', temperature: 0.1, maxOutputTokens: 120 };
+          if (/2\.5-flash/.test(model) && !/lite/.test(model)) genCfg.thinkingConfig = { thinkingBudget: 0 };
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: base64Img } }] }],
+                generationConfig: genCfg
+              })
+            }
+          );
+          const json = await res.json().catch(() => ({}));
+          if (res.ok && json.candidates && json.candidates[0]) {
+            cachedGeminiModel = model;
+            const rawText = json.candidates[0].content.parts.map(p => p.text || '').join('').trim();
+            return JSON.parse(rawText.replace(/^```json\s*/i, '').replace(/```$/, '').trim());
+          }
+          lastErr = (json.error && json.error.message) ? json.error.message : `HTTP ${res.status}`;
+        }
+        throw new Error(lastErr);
+      }
+
+      async function handleWeightPhoto(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        e.target.value = '';
+        const statusEl = document.getElementById('weightScanStatus');
+        statusEl.style.display = 'block';
+        const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+        if (!apiKey) {
+          statusEl.textContent = 'Set your free Gemini API key in 📸 AI Photo Meal Scanner first.';
+          return;
+        }
+        statusEl.textContent = 'Reading weighing scale photo…';
+        try {
+          const { base64 } = await resizeImageToBase64(file);
+          const data = await callGeminiScaleReader(apiKey, base64);
+          const kg = Math.round((Number(data.kg) || 0) * 10) / 10;
+          if (isNaN(kg) || kg < 30 || kg > 250) {
+            statusEl.textContent = 'Could not read a valid weight. Try a clearer scale photo.';
+            return;
+          }
+          const existing = state.weights.find(w => w.date === activeDate);
+          if (existing) existing.kg = kg;
+          else state.weights.push({ date: activeDate, kg });
+          saveState();
+          renderAll();
+          statusEl.textContent = `✓ Scale read ${kg.toFixed(1)} kg — logged for ${formatShortDate(activeDate)}!`;
+        } catch (err) {
+          statusEl.textContent = 'Scale scan error: ' + err.message;
+        }
+      }
+      document.getElementById('weightCamInput').addEventListener('change', handleWeightPhoto);
+      document.getElementById('weightFileInput').addEventListener('change', handleWeightPhoto);
+
+      // ============================
+      // AI DEEP EXECUTIVE COACH REPORT + COPY SUMMARY + CSV EXPORT
+      // ============================
+      document.getElementById('anCopyReportBtn').addEventListener('click', () => {
+        const s = window._lastAnalyticsSnapshot;
+        if (!s) return;
+        const txt = [
+          `📊 CUT EXECUTIVE REPORT (${s.startStr} to ${s.endStr})`,
+          `• Weight: ${s.latestW.toFixed(1)} kg → Goal ${s.goalW.toFixed(1)} kg${s.actualScaleDelta !== null ? ` (Period Δ: ${s.actualScaleDelta > 0 ? '+' : ''}${s.actualScaleDelta.toFixed(1)} kg)` : ''}`,
+          `• Avg Calories: ${s.avgCal} kcal/d | Protein: ${s.avgP}g/d (${s.pHitPct}% goal hit)`,
+          `• Cum. Deficit: -${s.cumDeficit} kcal (~${s.theoFatKg} kg theoretical fat loss)`,
+          `• Water: ${s.avgWaterL} L/d | Steps: ${s.avgSteps.toLocaleString()}/d (${s.totalSteps.toLocaleString()} total)`,
+          `• Gym: ${s.workouts} sessions (~${s.curGymBurn} kcal burned)`,
+          `• Total Spend: ₹${s.curSpend.toLocaleString('en-IN')} | Avg Cut Score: ${s.avgScore}/100`
+        ].join('\n');
+        navigator.clipboard.writeText(txt).then(() => {
+          document.getElementById('anAiStatus').textContent = '✓ Report summary copied to clipboard!';
+        }).catch(() => {
+          document.getElementById('anAiStatus').textContent = 'Could not copy automatically.';
+        });
+      });
+
+      document.getElementById('anExportCsvBtn').addEventListener('click', () => {
+        const s = window._lastAnalyticsSnapshot;
+        if (!s || !s.rangeDays) return;
+        const allTxns = getAllUnifiedTransactions();
+        const header = ['Date', 'Calories', 'Protein_g', 'Carbs_g', 'Fat_g', 'Water_L', 'Steps', 'Gym_Exercises', 'Gym_Burn_kcal', 'Spend_INR', 'Cut_Score'];
+        const rows = s.rangeDays.map(d => {
+          const gCnt = (state.days[d.date] && Array.isArray(state.days[d.date].gym)) ? state.days[d.date].gym.length : 0;
+          const gBurn = calcGymSessionBurn(state.days[d.date]);
+          const spend = allTxns.filter(t => t.type === 'Expense' && t.date === d.date).reduce((acc, t) => acc + (Number(t.amount) || 0), 0);
+          return [d.date, d.cal, Math.round(d.p), Math.round(d.c), Math.round(d.f), (d.waterMl / 1000).toFixed(2), d.steps, gCnt, gBurn, spend, d.score].join(',');
+        });
+        const csv = [header.join(','), ...rows].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `cut-analytics-${s.startStr}-to-${s.endStr}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('anAiReportBtn').addEventListener('click', async () => {
+        const statusEl = document.getElementById('anAiStatus');
+        const outEl = document.getElementById('anAiReportOutput');
+        const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+        if (!apiKey) {
+          statusEl.textContent = 'Set your free Gemini API key in the Today tab (📸 AI Photo Meal Scanner) first.';
+          return;
+        }
+        const s = window._lastAnalyticsSnapshot;
+        if (!s) return;
+        const btn = document.getElementById('anAiReportBtn');
+        btn.disabled = true;
+        btn.textContent = 'Analyzing…';
+        statusEl.textContent = 'Gemini is auditing your cut, gym, habits & spend…';
+
+        const prompt = `You are an elite physique & fat-loss coach auditing a male client (167cm, cutting 73kg -> 64kg, Cult.fit intermediate 6-day aesthetic split, targets: ${state.goals.cal} kcal, ${state.goals.p}g protein, ${state.goals.steps} steps, ${(state.goals.waterMl / 1000).toFixed(1)}L water).
+Period: ${s.startStr} to ${s.endStr} (${s.daysCount} days).
+Data:
+- Weight: ${s.latestW} kg (goal ${s.goalW} kg, scale delta: ${s.actualScaleDelta ?? 'N/A'} kg)
+- Avg Calories: ${s.avgCal} kcal (Deficit hit: ${s.calHitPct}%, Weekday avg: ${s.avgWkday}, Weekend avg: ${s.avgWknd})
+- Avg Macros: P ${s.avgP}g (${s.pHitPct}% hit), C ${s.avgC}g, F ${s.avgF}g
+- Cum. Deficit: ${s.cumDeficit} kcal (~${s.theoFatKg} kg theoretical fat loss)
+- Hydration: ${s.avgWaterL} L/d (${s.waterHitPct}% hit) | Steps: ${s.avgSteps}/d (${s.stepsHitPct}% hit)
+- Gym: ${s.workouts} sessions (~${s.curGymBurn} kcal burned) | Spend: ₹${s.curSpend} | Avg Cut Score: ${s.avgScore}/100
+
+Return ONLY JSON with keys:
+- "grade": letter grade ("A+", "A", "B+", "B", "C+", "C")
+- "verdict": 1 punchy sentence executive summary
+- "wins": array of 3 concise bullet strings
+- "bottlenecks": array of 3 specific bottlenecks hurting results
+- "action_plan": array of 3 exact concrete actions for the next 7 days (with numbers)`;
+
+        try {
+          const models = [cachedGeminiModel, 'gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-flash-latest'].filter(Boolean);
+          let parsed = null, lastErr = 'Report generation failed';
+          const tried = new Set();
+          for (const model of models) {
+            if (tried.has(model)) continue;
+            tried.add(model);
+            const genCfg = { responseMimeType: 'application/json', temperature: 0.3, maxOutputTokens: 650 };
+            if (/2\.5-flash/.test(model) && !/lite/.test(model)) genCfg.thinkingConfig = { thinkingBudget: 0 };
+            const res = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: genCfg })
+              }
+            );
+            const json = await res.json().catch(() => ({}));
+            if (res.ok && json.candidates && json.candidates[0]) {
+              cachedGeminiModel = model;
+              const rawText = json.candidates[0].content.parts.map(p => p.text || '').join('').trim();
+              parsed = JSON.parse(rawText.replace(/^```json\s*/i, '').replace(/```$/, '').trim());
+              break;
+            }
+            lastErr = (json.error && json.error.message) ? json.error.message : `HTTP ${res.status}`;
+          }
+          if (!parsed) throw new Error(lastErr);
+
+          const mkList = arr => (Array.isArray(arr) ? arr : []).map(x => `<li style="margin-bottom:4px;">${escapeHtml(x)}</li>`).join('');
+          outEl.innerHTML = `
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+              <div style="font-size:26px; font-weight:800; padding:6px 14px; border-radius:10px; background:var(--surface); border:1px solid var(--primary); color:var(--primary);">${escapeHtml(parsed.grade || 'B+')}</div>
+              <div class="bold" style="font-size:13.5px;">${escapeHtml(parsed.verdict || '')}</div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
+              <div style="padding:10px; border-radius:9px; background:var(--bg); border:1px solid var(--border);">
+                <div class="small bold" style="color:var(--success); margin-bottom:5px;">✅ Top Wins</div>
+                <ul class="small muted" style="margin:0; padding-left:16px;">${mkList(parsed.wins)}</ul>
+              </div>
+              <div style="padding:10px; border-radius:9px; background:var(--bg); border:1px solid var(--border);">
+                <div class="small bold" style="color:var(--danger); margin-bottom:5px;">⚠️ Bottlenecks</div>
+                <ul class="small muted" style="margin:0; padding-left:16px;">${mkList(parsed.bottlenecks)}</ul>
+              </div>
+              <div style="padding:10px; border-radius:9px; background:var(--bg); border:1px solid var(--border);">
+                <div class="small bold" style="color:var(--primary); margin-bottom:5px;">🎯 Next 7-Day Action Plan</div>
+                <ul class="small muted" style="margin:0; padding-left:16px;">${mkList(parsed.action_plan)}</ul>
+              </div>
+            </div>
+          `;
+          outEl.style.display = 'block';
+          statusEl.textContent = `✓ Executive report generated for ${s.startStr} – ${s.endStr}.`;
+        } catch (err) {
+          statusEl.textContent = 'AI Report error: ' + err.message;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '✨ Generate AI Deep Report';
+        }
+      });
 
       renderAll();
       renderSyncUI();
